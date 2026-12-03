@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Meesho Hisaab</title>
+<meta name="theme-color" content="#0B1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meesho">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0B1220; --panel:#0E1628; --card:#111A2E; --card2:#16213A; --line:#1E2A44; --line2:#2A3958;
+    --text:#E6ECF5; --text2:#C2CCDC; --muted:#8392AB; --dim:#5D6B85;
+    --accent:#3B82F6; --accent2:#7AAEFF; --accentSoft:rgba(59,130,246,.14);
+    --in:#22C55E; --inSoft:rgba(34,197,94,.12); --out:#EF4444; --outSoft:rgba(239,68,68,.12);
+    --warn:#F59E0B; --warnSoft:rgba(245,158,11,.12); --info:#38BDF8; --infoSoft:rgba(56,189,248,.12);
+    --r:12px; --top:env(safe-area-inset-top); --bot:env(safe-area-inset-bottom); color-scheme:dark;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',-apple-system,Segoe UI,sans-serif;
+               -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums; }
+  body { overflow:hidden; }
+  button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0; }
+  input, select, textarea { font:inherit; font-size:16px; }
+  * { scrollbar-width:thin; scrollbar-color:var(--line2) transparent; }
+  ::-webkit-scrollbar { width:8px; height:8px; } ::-webkit-scrollbar-thumb { background:var(--line2); border-radius:8px; }
+
+  /* ===== shell ===== */
+  .shell { position:fixed; inset:0; height:var(--apph,100%); display:flex; }
+  .side { display:none; }
+  .content { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .bar { flex:none; display:flex; align-items:center; gap:12px; padding:calc(12px + var(--top)) 16px 12px; border-bottom:1px solid var(--line); background:var(--bg); }
+  .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand svg { width:34px; height:34px; border-radius:10px; flex:none; }
+  .brand b { font-size:16px; font-weight:800; letter-spacing:-.2px; display:block; line-height:1.1; }
+  .brand small { font-size:11px; color:var(--muted); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar .ttl { display:none; } .grow { flex:1; }
+  .ib { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; border:1px solid var(--line); background:var(--card); }
+  .ib:hover { border-color:var(--line2); } .ib svg { width:18px; height:18px; }
+  svg.i { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .spin svg { animation:spin .8s linear infinite; } @keyframes spin { to { transform:rotate(360deg); } }
+  main { flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:16px 16px 110px; }
+  section { display:none; max-width:1240px; margin:0 auto; } section.on { display:block; animation:fade .18s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+  .ph { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:2px 2px 14px; }
+  .ph h1 { font-size:24px; font-weight:800; margin:0; letter-spacing:-.4px; } .ph p { margin:3px 0 0; font-size:13px; color:var(--muted); }
+
+  /* ===== bottom tabs + fab (phone) ===== */
+  .tabs { position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; background:rgba(15,18,24,.92); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+          border-top:1px solid var(--line); padding:6px 6px max(6px, calc(var(--bot) - 10px)); }
+  .tabs button { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10.5px; font-weight:600; color:var(--dim); padding:4px 0; position:relative; }
+  .tabs svg { width:22px; height:22px; } .tabs button.on { color:var(--text); } .tabs button.on svg { color:var(--accent); }
+  .cnt { min-width:17px; height:17px; padding:0 5px; border-radius:9px; background:var(--accent); color:#fff; font-size:10px; font-weight:700; line-height:17px; text-align:center; }
+  .tabs .cnt { position:absolute; top:0; left:calc(50% + 7px); }
+  .fab { position:fixed; right:18px; bottom:calc(76px + var(--bot)); z-index:31; width:56px; height:56px; border-radius:18px; background:var(--accent); color:#fff;
+         display:grid; place-items:center; box-shadow:0 10px 28px rgba(59,130,246,.35); }
+  .fab svg { width:26px; height:26px; stroke-width:2.4; } .fab:active { transform:scale(.96); }
+
+  /* ===== cards ===== */
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px; }
+  .card + .card { margin-top:12px; }
+  .ch { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .ch h3 { margin:0; font-size:14px; font-weight:700; } .ch .lnk { font-size:12.5px; color:var(--accent2); font-weight:600; }
+  .kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  .kpi { text-align:left; background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px; min-width:0; position:relative; overflow:hidden; }
+  .kpi .k { font-size:12px; color:var(--muted); font-weight:600; display:flex; align-items:center; gap:7px; }
+  .kpi .k i { width:22px; height:22px; border-radius:7px; display:grid; place-items:center; font-style:normal; }
+  .kpi .k i svg { width:13px; height:13px; }
+  .kpi .v { font-size:22px; font-weight:800; margin:8px 0 3px; letter-spacing:-.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .kpi .s { font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .kpi.in .k i { background:var(--inSoft); color:var(--in); } .kpi.in .v { color:var(--in); }
+  .kpi.out .k i { background:var(--outSoft); color:var(--out); } .kpi.out .v { color:var(--out); }
+  .kpi.pf .k i { background:var(--accentSoft); color:var(--accent); } .kpi.st .k i { background:var(--infoSoft); color:var(--info); }
+  button.kpi:hover { border-color:var(--line2); }
+  .grid2 { display:grid; grid-template-columns:1fr; gap:12px; }
+  .pos { color:var(--in) !important; } .neg { color:var(--out) !important; } .wrn { color:var(--warn) !important; } .mut { color:var(--muted); }
+
+  .alert { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:12px 14px; border-radius:12px; background:var(--warnSoft);
+           border:1px solid rgba(245,158,11,.22); color:var(--text); font-size:13.5px; margin-bottom:8px; }
+  .alert .ai { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; background:rgba(245,158,11,.18); color:var(--warn); flex:none; }
+  .alert .ai svg { width:16px; height:16px; } .alert b { margin-left:auto; color:var(--warn); white-space:nowrap; }
+  .alert.pk { background:var(--accentSoft); border-color:rgba(59,130,246,.25); } .alert.pk .ai { background:rgba(59,130,246,.2); color:var(--accent2); } .alert.pk b { color:var(--accent2); }
+
+  /* ===== rows ===== */
+  .rows { display:flex; flex-direction:column; }
+  .row { display:flex; align-items:center; gap:12px; padding:11px 2px; border-top:1px solid var(--line); width:100%; text-align:left; }
+  .rows > .row:first-child { border-top:0; } button.row:hover { background:rgba(255,255,255,.02); }
+  .av { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; flex:none; font-weight:800; font-size:14px; background:var(--card2); color:var(--text2); border:1px solid var(--line); }
+  .av svg { width:18px; height:18px; }
+  .row .m { flex:1; min-width:0; } .row .m div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row .m .t { font-weight:600; font-size:14px; } .row .m .s { font-size:12px; color:var(--muted); margin-top:2px; }
+  .row .r { text-align:right; white-space:nowrap; font-weight:700; font-size:14.5px; } .row .r small { display:block; font-size:11px; font-weight:500; color:var(--muted); margin-top:2px; }
+  .pill { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; white-space:nowrap; }
+  .pill:before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+  .p-up { background:var(--warnSoft); color:var(--warn); } .p-none { background:var(--card2); color:var(--muted); } .p-ret { background:var(--outSoft); color:var(--out); }
+  .p-ship { background:var(--infoSoft); color:var(--info); } .p-ok { background:var(--inSoft); color:var(--in); } .p-pend { background:var(--accentSoft); color:var(--accent2); }
+  .empty { text-align:center; color:var(--muted); padding:28px 10px; font-size:14px; }
+  .note { font-size:12.5px; color:var(--muted); line-height:1.55; margin:8px 2px; }
+  .kv { display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-top:1px solid var(--line); font-size:14px; }
+  .kv:first-child { border-top:0; } .kv span { color:var(--muted); } .kv b { font-weight:600; text-align:right; word-break:break-all; }
+  .mini { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .mini div { background:var(--card2); border-radius:11px; padding:10px 12px; }
+  .mini span { display:block; font-size:11.5px; color:var(--muted); } .mini b { font-size:16px; font-weight:800; }
+  .meter { height:6px; background:var(--card2); border-radius:6px; overflow:hidden; margin:10px 0 4px; } .meter i { display:block; height:100%; background:var(--accent); border-radius:6px; }
+
+  /* ===== pending table ===== */
+  .tools { display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+  .chips { display:flex; gap:7px; overflow-x:auto; padding-bottom:2px; }
+  .chip { flex:none; padding:8px 13px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-size:13px; font-weight:600; color:var(--text2); }
+  .chip span { color:var(--muted); font-weight:500; margin-left:4px; } .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; } .chip.on span { color:rgba(255,255,255,.8); }
+  .search { position:relative; flex:1; } .search svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:var(--dim); }
+  .search input { padding-left:38px; }
+  .tbl { background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
+  .th { display:none; }
+  .tr { display:grid; grid-template-columns:1fr auto; grid-template-areas:"p a" "m s"; gap:3px 12px; padding:12px 14px; border-top:1px solid var(--line); width:100%; text-align:left; }
+  .tr:first-of-type { border-top:0; } button.tr:hover { background:rgba(255,255,255,.025); }
+  .c-p { grid-area:p; font-weight:600; font-size:14px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .c-m { grid-area:m; font-size:12px; color:var(--muted); min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .c-a { grid-area:a; text-align:right; font-weight:700; white-space:nowrap; } .c-s { grid-area:s; text-align:right; }
+  .c-d, .c-o, .c-st, .c-pf { display:none; }
+
+  /* ===== forms ===== */
+  .field { width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:11px; background:var(--panel); color:var(--text); -webkit-appearance:none; appearance:none; }
+  select.field { background-image:linear-gradient(45deg,transparent 50%,#8790A2 50%),linear-gradient(135deg,#8790A2 50%,transparent 50%);
+    background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%; background-size:5px 5px; background-repeat:no-repeat; padding-right:32px; }
+  .field:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accentSoft); }
+  .fl { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:14px 2px 6px; } .fl:first-child { margin-top:0; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .two > div { min-width:0; }
+  .seg { display:flex; gap:4px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:4px; margin-bottom:16px; }
+  .seg button { flex:1; padding:9px 0; border-radius:9px; font-size:13.5px; font-weight:600; color:var(--muted); }
+  .seg button.on { background:var(--card2); color:var(--text); box-shadow:inset 0 0 0 1px var(--line2); }
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; border-radius:12px; padding:14px; font-size:15px; font-weight:700; background:var(--accent); color:#fff; margin-top:18px; }
+  .btn:hover { background:#2F74E6; } .btn:disabled { opacity:.5; } .btn:active { transform:scale(.99); }
+  .btn.sec { background:var(--card2); color:var(--text); border:1px solid var(--line2); margin-top:10px; } .btn.sec:hover { border-color:var(--dim); }
+  .btn.sm { width:auto; padding:10px 16px; margin:0; font-size:13.5px; white-space:nowrap; flex:none; }
+  .sum { display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding:12px 14px; border-radius:11px; background:var(--card2); font-size:13px; color:var(--muted); }
+  .sum b { font-size:20px; color:var(--text); font-weight:800; }
+  .del { font-size:11.5px; font-weight:600; color:var(--muted); padding:4px 8px; border-radius:7px; border:1px solid var(--line); margin-top:4px; }
+  .del:hover { color:var(--out); border-color:var(--out); } .del.armed { background:var(--out); border-color:var(--out); color:#fff; }
+  .log { font-size:13px; line-height:1.7; white-space:pre-wrap; } .log .ok { color:var(--in); } .log .err { color:var(--out); }
+  .tiles { display:grid; grid-template-columns:1fr; gap:10px; }
+  .tile { display:flex; align-items:center; gap:12px; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px; }
+  .tile:hover { border-color:var(--line2); } .tile .m { flex:1; min-width:0; } .tile .t { font-weight:700; font-size:14px; } .tile .s { font-size:12px; color:var(--muted); margin-top:2px; }
+  .sgrid { display:grid; grid-template-columns:1fr; gap:12px; }
+  .scard { text-align:left; width:100%; } .scard:hover { border-color:var(--line2); }
+  .scard .top { display:flex; align-items:center; gap:12px; margin-bottom:12px; } .scard .nm { font-weight:700; font-size:15px; } .scard .sub { font-size:12px; color:var(--muted); }
+
+  /* ===== side sheet / bottom sheet ===== */
+  .scrim { position:fixed; inset:0; z-index:40; background:rgba(3,5,8,.6); opacity:0; pointer-events:none; transition:opacity .2s; }
+  .scrim.on { opacity:1; pointer-events:auto; }
+  .sheet { position:fixed; left:0; right:0; bottom:0; z-index:42; max-height:92%; background:var(--panel); border-top:1px solid var(--line2); border-radius:22px 22px 0 0;
+           transform:translateY(105%); transition:transform .3s cubic-bezier(.2,.8,.2,1); display:flex; flex-direction:column; }
+  .sheet.on { transform:none; }
+  .sheet .grab { width:40px; height:4px; border-radius:4px; background:var(--line2); margin:8px auto 0; flex:none; }
+  .shd { flex:none; display:flex; align-items:center; gap:12px; padding:12px 18px; border-bottom:1px solid var(--line); }
+  .shd .tt { flex:1; min-width:0; font-size:17px; font-weight:800; } .shd .tt small { display:block; font-size:12px; font-weight:500; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .shb { flex:1; overflow-y:auto; padding:16px 18px calc(24px + var(--bot)); overscroll-behavior:contain; }
+
+  #toast { position:fixed; top:calc(14px + var(--top)); left:50%; z-index:70; max-width:calc(100% - 28px); padding:11px 16px; border-radius:12px; font-size:13.5px; font-weight:600;
+           background:var(--card2); border:1px solid var(--line2); box-shadow:0 12px 30px rgba(0,0,0,.45); transform:translate(-50%,-160%); transition:transform .25s ease; }
+  #toast.show { transform:translate(-50%,0); } #toast.ok { border-color:rgba(34,197,94,.45); } #toast.err { border-color:rgba(239,68,68,.55); color:#FECACA; }
+
+  /* ===== splash + sign in ===== */
+  #splash { position:fixed; inset:0; z-index:95; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--bg); transition:opacity .35s, visibility .35s; }
+  #splash.hide { opacity:0; visibility:hidden; } #splash svg { width:72px; height:72px; border-radius:20px; animation:pop .5s cubic-bezier(.2,1.4,.4,1) both; }
+  #splash b { margin-top:16px; font-size:22px; font-weight:800; } #splash .ld { width:110px; height:3px; border-radius:3px; background:var(--line); margin-top:22px; overflow:hidden; }
+  #splash .ld i { display:block; width:40%; height:100%; background:var(--accent); animation:slide 1.1s ease-in-out infinite; }
+  @keyframes pop { from { transform:scale(.6); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes slide { from { transform:translateX(-110%); } to { transform:translateX(260%); } }
+  #connect { position:fixed; inset:0; z-index:96; display:none; background:var(--bg); overflow-y:auto; }
+  #connect.on { display:flex; }
+  .cx-art { display:none; }
+  .cx-form { flex:1; display:flex; flex-direction:column; justify-content:center; padding:calc(24px + var(--top)) 22px calc(24px + var(--bot)); }
+  .cx-form .box { max-width:400px; width:100%; margin:0 auto; }
+  .cx-form svg { width:54px; height:54px; border-radius:15px; } .cx-form h1 { font-size:26px; font-weight:800; margin:18px 0 6px; letter-spacing:-.4px; }
+  .cx-form p { font-size:14px; color:var(--muted); margin:0 0 22px; line-height:1.5; }
+  .pw { position:relative; } .pw .field { padding-right:68px; }
+  .pw button { position:absolute; right:6px; top:50%; transform:translateY(-50%); color:var(--accent2); font-size:13px; font-weight:700; padding:8px 10px; }
+
+  .acct { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 12px; border-radius:11px; background:var(--card); border:1px solid var(--line); margin:0 0 12px; }
+  .acct:hover { border-color:var(--line2); } .acct .m { flex:1; min-width:0; } .acct small { display:block; font-size:11px; color:var(--muted); font-weight:600; }
+  .acct b { display:block; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .acct svg { width:16px; height:16px; color:var(--muted); }
+  .brand.mob { text-align:left; } .brand.mob small { font-size:10.5px; } .brand.mob b { font-size:15px; max-width:52vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .brand .chev { width:15px; height:15px; color:var(--muted); }
+  .me { text-align:left; width:100%; } .me:hover { border-color:var(--line2); }
+  .atbl { width:100%; border-collapse:collapse; font-size:13.5px; } .atbl th { text-align:right; font-size:11px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.5px; padding:0 8px 8px; }
+  .atbl th:first-child, .atbl td:first-child { text-align:left; padding-left:0; } .atbl td { text-align:right; padding:10px 8px; border-top:1px solid var(--line); font-weight:600; white-space:nowrap; }
+  .atbl tr.cur td:first-child { color:var(--accent2); } .atbl tr.tot td { font-weight:800; border-top:1px solid var(--line2); } .atbl tbody tr { cursor:pointer; } .atbl tbody tr:hover td { background:rgba(255,255,255,.02); }
+  .atbl .hide-s { display:none; }
+  .opt { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:13px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); margin-bottom:8px; }
+  .opt.on { border-color:var(--accent); box-shadow:0 0 0 3px var(--accentSoft); } .opt .m { flex:1; min-width:0; } .opt .t { font-weight:700; } .opt .s { font-size:12px; color:var(--muted); margin-top:2px; }
+  .opt .ck { width:22px; height:22px; border-radius:50%; border:2px solid var(--line2); display:grid; place-items:center; flex:none; } .opt.on .ck { border-color:var(--accent); background:var(--accent); color:#fff; } .opt .ck svg { width:13px; height:13px; stroke-width:3; opacity:0; } .opt.on .ck svg { opacity:1; }
+  .sec-h { font-size:12px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.7px; margin:22px 2px 8px; }
+  .danger-zone { border-color:rgba(239,68,68,.35); } .btn.red { background:var(--out); } .btn.red:hover { background:#DC2626; }
+  .linkbtn { font-size:12.5px; font-weight:600; color:var(--accent2); padding:4px 0; }
+  form h1 { font-size:24px; font-weight:800; margin:16px 0 4px; letter-spacing:-.3px; } form p { font-size:14px; color:var(--muted); margin:0 0 18px; }
+  .sw { position:relative; width:46px; height:28px; border-radius:20px; background:var(--line2); flex:none; transition:background .2s; }
+  .sw:after { content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:transform .2s; }
+  .sw.on { background:var(--accent); } .sw.on:after { transform:translateX(18px); }
+  .swrow { display:flex; align-items:center; gap:12px; width:100%; text-align:left; } .swrow .m { flex:1; min-width:0; }
+  .split { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px; } .split div { background:var(--card2); border-radius:10px; padding:8px 10px; min-width:0; }
+  .split span { display:block; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .split b { font-size:15px; font-weight:800; }
+  .rt { width:100%; border-collapse:collapse; font-size:13px; } .rt th { text-align:right; font-size:10.5px; color:var(--dim); text-transform:uppercase; letter-spacing:.4px; padding:0 6px 8px; font-weight:700; white-space:nowrap; }
+  .rt td { text-align:right; padding:9px 6px; border-top:1px solid var(--line); white-space:nowrap; } .rt th:first-child, .rt td:first-child { text-align:left; padding-left:0; } .rt td:first-child { white-space:normal; }
+  .rt tr.tot td { font-weight:800; border-top:1px solid var(--line2); } .scroll-x { overflow-x:auto; }
+  #qr { width:100%; border-radius:14px; overflow:hidden; background:#000; min-height:220px; } #qr video { width:100% !important; display:block; }
+  .dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--accent2); margin-left:6px; vertical-align:middle; }
+  .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; } .actions .btn { margin:0; padding:12px 10px; font-size:13.5px; }
+  .actions .btn svg { width:17px; height:17px; }
+  .lbl-list { max-height:300px; overflow:auto; } .qty { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); }
+  .qty:first-child { border-top:0; } .qty .m { flex:1; font-weight:600; font-size:14px; } .qty input { width:90px; text-align:center; }
+  /* ===== tablet ===== */
+  @media (min-width:640px) {
+    main { padding:20px 22px 110px; }
+    .actions { grid-template-columns:repeat(3,1fr); }
+    .kpis { grid-template-columns:repeat(4,1fr); }
+    .sgrid { grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); }
+    .tiles { grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
+    .sheet { left:50%; right:auto; width:560px; margin-left:-280px; }
+  }
+  /* ===== desktop ===== */
+  @media (min-width:960px) {
+    .side { display:flex; flex-direction:column; width:248px; flex:none; background:var(--panel); border-right:1px solid var(--line); padding:20px 14px; }
+    .side .brand { padding:0 8px 22px; }
+    .nav { display:flex; align-items:center; gap:11px; width:100%; padding:10px 12px; border-radius:10px; font-size:14px; font-weight:600; color:var(--muted); margin-bottom:2px; }
+    .nav svg { width:19px; height:19px; } .nav:hover { background:var(--card); color:var(--text); }
+    .nav.on { background:var(--card2); color:var(--text); box-shadow:inset 0 0 0 1px var(--line); } .nav.on svg { color:var(--accent); }
+    .nav .cnt { margin-left:auto; } .side .sep { height:1px; background:var(--line); margin:12px 6px; } .side .lab { font-size:11px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.8px; margin:4px 12px 8px; }
+    .side .newbtn { margin:0 0 18px; }
+    .side .me { margin-top:auto; display:flex; text-align:left; align-items:center; gap:10px; padding:12px; border-radius:12px; background:var(--card); border:1px solid var(--line); }
+    .side .me .m { flex:1; min-width:0; font-size:13px; font-weight:700; } .side .me .m small { display:block; font-size:11.5px; color:var(--muted); font-weight:500; }
+    .tabs, .fab, .bar .brand { display:none; }
+    .bar { padding:18px 28px; } .bar .ttl { display:block; } .bar .ttl b { font-size:15px; font-weight:700; } .bar .ttl small { display:block; font-size:12px; color:var(--muted); }
+    main { padding:24px 28px 40px; }
+    .kpi { padding:18px; } .kpi .v { font-size:26px; }
+    .grid2 { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:16px; align-items:start; }
+    .tools { flex-direction:row; align-items:center; } .tools .search { max-width:340px; }
+    .th { display:grid; grid-template-columns:92px minmax(0,1.6fr) minmax(0,1.3fr) 110px 150px 110px 100px; gap:14px; padding:11px 18px;
+          font-size:11.5px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.6px; border-bottom:1px solid var(--line); background:var(--panel); }
+    .tr { grid-template-columns:92px minmax(0,1.6fr) minmax(0,1.3fr) 110px 150px 110px 100px; grid-template-areas:none; gap:14px; align-items:center; padding:12px 18px; }
+    .tr > * { grid-area:auto !important; }
+    .c-m { display:none; } .c-d, .c-o, .c-st, .c-pf { display:block; } .c-d, .c-o { font-size:13px; color:var(--text2); }
+    .c-o { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--muted); } .c-s { text-align:left; } .c-a, .c-pf { text-align:right; }
+    .sheet { top:0; bottom:0; left:auto; right:0; width:460px; margin:0; max-height:none; border-radius:0; border-top:0; border-left:1px solid var(--line2); transform:translateX(105%); }
+    .sheet .grab { display:none; } .shd { padding:20px 22px; } .shb { padding:20px 22px 30px; }
+    .addwrap { display:grid; grid-template-columns:minmax(0,560px) minmax(0,1fr); gap:16px; align-items:start; }
+    #connect .cx-art { display:flex; flex:1; flex-direction:column; justify-content:space-between; padding:48px; background:
+       radial-gradient(70% 60% at 20% 15%, rgba(59,130,246,.22), transparent 70%), radial-gradient(60% 60% at 85% 95%, rgba(56,189,248,.10), transparent 70%), var(--panel);
+       border-right:1px solid var(--line); }
+    .cx-art h2 { font-size:40px; line-height:1.1; font-weight:800; letter-spacing:-1px; margin:0; max-width:460px; } .cx-art h2 em { font-style:normal; color:var(--accent2); }
+    .cx-art p { color:var(--muted); max-width:420px; line-height:1.6; }
+    .cx-form { flex:none; width:540px; }
+    .atbl .hide-s { display:table-cell; }
+  }
+  @media (min-width:1280px) { .kpi .v { font-size:28px; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="logo" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="16" fill="#3B82F6"/>
+    <path d="M13 25 32 16 51 25 51 45 32 54 13 45Z" fill="#FFFFFF"/>
+    <path d="M13 25 32 34 51 25M32 34V54" stroke="#3B82F6" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <path d="M22 20.5 41 29.5V36" stroke="#3B82F6" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.7-3.2 3-5 6-5s5.3 1.8 6 5M15.5 5.3a3.2 3.2 0 0 1 0 6.4M17.5 14.6c1.8.6 3 2.2 3.5 4.9"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 7.5 12 4l8 3.5v9L12 20l-8-3.5z"/><path d="M4 7.5 12 11l8-3.5M12 11v9"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 19.5h14"/></symbol>
+  <symbol id="i-ref" viewBox="0 0 24 24"><path d="M19.5 11.5a7.5 7.5 0 1 0-2.2 5.3M19.5 5v6.5H13"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19.5h16M7 16v-4M12 16V8M17 16v-7"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-ret" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6.5h11v9H3zM14 10h4l3 3v2.5h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
+  <symbol id="i-out2" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 16l4-4-4-4M14 12H4"/></symbol>
+  <symbol id="i-sw" viewBox="0 0 24 24"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h4"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><circle cx="8" cy="6.5" r="2.8"/><path d="M3 20c.4-3.6 2.4-6 5-6 1.6 0 2.9.8 3.7 2.2"/><path d="M13.5 12.5h7V20h-7zM13.5 15.5h7"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4 3.5 8.5 12 13l8.5-4.5z"/><path d="M3.5 12.5 12 17l8.5-4.5M3.5 16.5 12 21l8.5-4.5"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4.5v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 8v5M12 16.5h.01"/><circle cx="12" cy="12" r="8.5"/></symbol>
+</svg>
+
+<div id="splash"><svg><use href="#logo"/></svg><b>Meesho Hisaab</b><div class="ld"><i></i></div></div>
+
+<div id="connect">
+  <div class="cx-art">
+    <div class="brand"><svg style="width:40px;height:40px;border-radius:11px"><use href="#logo"/></svg><div><b>Meesho Hisaab</b><small>Seller ledger</small></div></div>
+    <div><h2>Every Meesho account. <em>One clear ledger.</em></h2><p>Payouts to receive, supplier dues, stock and profit for each of your Meesho accounts — on your phone and your PC.</p></div>
+    <div class="mut" style="font-size:12px">Invite-only · Delete your data any time.</div>
+  </div>
+  <div class="cx-form"><div class="box">
+    <svg><use href="#logo"/></svg>
+    <div class="seg" style="margin:22px 0 4px"><button id="mLogin" class="on" type="button">Sign in</button><button id="mReg" type="button">Create account</button></div>
+    <form id="loginForm" action="about:blank" method="post" target="loginSink" autocomplete="on">
+      <h1>Welcome back</h1><p>Sign in to see your Meesho accounts.</p>
+      <label class="fl" for="lUser">Username</label>
+      <input class="field" id="lUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <label class="fl" for="lPass" style="margin-top:14px">Password</label>
+      <div class="pw"><input class="field" id="lPass" name="password" type="password" autocomplete="current-password"><button type="button" class="eye" data-for="lPass">Show</button></div>
+      <button class="btn" id="lGo" type="submit">Sign in</button>
+    </form>
+    <form id="regForm" action="about:blank" method="post" target="loginSink" autocomplete="on" hidden>
+      <h1>Create your account</h1><p>You need an invite code from the app owner.</p>
+      <label class="fl" for="rCode">Invite code</label><input class="field" id="rCode" autocapitalize="characters" autocomplete="off">
+      <div class="two"><div><label class="fl" for="rName" style="margin-top:14px">Your name</label><input class="field" id="rName" autocomplete="name"></div>
+        <div><label class="fl" for="rUser" style="margin-top:14px">Username</label><input class="field" id="rUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e.g. rahul.shah"></div></div>
+      <label class="fl" for="rPass" style="margin-top:14px">Password <span class="mut" style="font-weight:500">(8+ characters)</span></label>
+      <div class="pw"><input class="field" id="rPass" name="password" type="password" autocomplete="new-password"><button type="button" class="eye" data-for="rPass">Show</button></div>
+      <label class="fl" for="rStore" style="margin-top:14px">First Meesho account name</label><input class="field" id="rStore" placeholder="e.g. Tanvi Store">
+      <div class="note">Your data is saved in the app owner's Google Sheet, and the owner can see it. You can delete your account and all its data any time in Settings.</div>
+      <button class="btn" id="rGo" type="submit">Create account</button>
+    </form>
+    <iframe name="loginSink" style="display:none"></iframe>
+  </div></div>
+</div>
+
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><svg><use href="#logo"/></svg><div><b>Meesho Hisaab</b><small>Seller ledger</small></div></div>
+    <button class="acct" id="sAcct"><span class="m"><small>Meesho account</small><b id="acctName1">—</b></span><svg class="i"><use href="#i-sw"/></svg></button>
+    <button class="btn newbtn" id="sNew"><svg class="i" style="width:18px;height:18px"><use href="#i-plus"/></svg>New entry</button>
+    <button class="nav" data-tab="home"><svg class="i"><use href="#i-home"/></svg>Overview</button>
+    <button class="nav" data-tab="pending"><svg class="i"><use href="#i-clock"/></svg>Orders<span class="cnt" id="nPend" hidden></span></button>
+    <button class="nav" data-tab="packer"><svg class="i"><use href="#i-hand"/></svg><span id="nPkName">Packer</span></button>
+    <button class="nav" data-tab="sup"><svg class="i"><use href="#i-users"/></svg>Suppliers</button>
+    <button class="nav" data-tab="stock"><svg class="i"><use href="#i-box"/></svg>Stock</button>
+    <button class="nav" data-tab="report"><svg class="i"><use href="#i-chart"/></svg>Reports</button>
+    <div class="sep"></div><div class="lab">Tools</div>
+    <button class="nav" id="sScan"><svg class="i"><use href="#i-scan"/></svg>Scan parcel</button>
+    <button class="nav" id="sLab"><svg class="i"><use href="#i-file"/></svg>Labels PDF</button>
+    <button class="nav" id="sUp"><svg class="i"><use href="#i-up"/></svg>Upload Meesho file</button>
+    <button class="nav" id="sSku"><svg class="i"><use href="#i-link"/></svg>Map SKUs<span class="cnt" id="nSku" hidden></span></button>
+    <button class="nav" id="sRec"><svg class="i"><use href="#i-list"/></svg>Recent entries</button>
+    <button class="me" id="sSet"><div class="av" id="meAv">M</div><div class="m"><span id="meName">—</span><small id="meUser">Settings</small></div>
+      <svg class="i" style="width:18px;height:18px;color:var(--muted)"><use href="#i-gear"/></svg></button>
+  </aside>
+
+  <div class="content">
+    <header class="bar">
+      <button class="brand mob" id="mAcct"><svg><use href="#logo"/></svg><div><small>Meesho account</small><b id="acctName2">—</b></div><svg class="i chev"><use href="#i-sw"/></svg></button>
+      <div class="ttl"><b id="pgTitle">Overview</b><small id="upSub2">&nbsp;</small></div>
+      <div class="grow"></div>
+      <button class="ib" id="scanBtn" title="Scan parcel" aria-label="Scan parcel"><svg class="i"><use href="#i-scan"/></svg></button>
+      <button class="ib" id="upBtn" title="Upload Meesho file" aria-label="Upload Meesho file"><svg class="i"><use href="#i-up"/></svg></button>
+      <button class="ib" id="refBtn" title="Refresh" aria-label="Refresh"><svg class="i"><use href="#i-ref"/></svg></button>
+    </header>
+    <main id="main">
+      <section id="s-home" class="on"></section>
+      <section id="s-pending"></section>
+      <section id="s-packer"></section>
+      <section id="s-report"></section>
+      <section id="s-sup"></section>
+      <section id="s-stock"></section>
+      <section id="s-more"></section>
+    </main>
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="home" class="on"><svg class="i"><use href="#i-home"/></svg>Home</button>
+    <button data-tab="pending"><svg class="i"><use href="#i-clock"/></svg>Orders<span class="cnt" id="tPend" hidden></span></button>
+    <button data-tab="packer"><svg class="i"><use href="#i-hand"/></svg>Packer</button>
+    <button data-tab="stock"><svg class="i"><use href="#i-box"/></svg>Stock</button>
+    <button data-tab="more"><svg class="i"><use href="#i-grid"/></svg>More</button>
+  </nav>
+  <button class="fab" id="fab" aria-label="New entry"><svg class="i"><use href="#i-plus"/></svg></button>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div class="shd"><div class="tt" id="shT"></div><button class="ib" id="shX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div><div class="shb" id="shB"></div></div>
+<div id="toast"></div>
+<input type="file" id="filePick" multiple accept=".csv,.xlsx,.xls,.zip" hidden>
+<input type="file" id="pdfPick" accept="application/pdf,.pdf" hidden>
+
+<script>
+(function () {   // iPhone home-screen app: use the real screen height
+  const sa = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  function fit() { document.documentElement.style.setProperty('--apph', (sa && innerWidth < 960 ? screen.height : innerHeight) + 'px'); }
+  fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300));
+})();
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rs = (v, dec) => (v < 0 ? '−' : '') + '₹' + Math.abs(Number(v) || 0).toLocaleString('en-IN', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+const cls = v => v < 0 ? 'neg' : (v > 0 ? 'pos' : '');
+const ic = (n, st) => '<svg class="i"' + (st ? ' style="' + st + '"' : '') + '><use href="#i-' + n + '"/></svg>';
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const dt = s => { const p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+const shortDate = s => s ? dt(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
+const fullDate = s => s ? dt(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const initials = s => String(s || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const cid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const isDesk = () => innerWidth >= 960;
+function store(k, v) { try { if (v == null) localStorage.removeItem('mh_' + k); else localStorage.setItem('mh_' + k, JSON.stringify(v)); } catch (e) {} }
+function load(k, d) { try { const v = localStorage.getItem('mh_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+
+// AUTH = { url, token, user:{name, username} } · STORE = selected Meesho account id
+let AUTH = load('auth', null), STORE = load('store', ''), RAW = load('data2', null), DATA = null, TAB = 'home', PFILTER = 'all', PSEARCH = '';
+// COMM = "Special view": every price includes your secret commission (set in Settings, saved only on this device)
+let COMM = !!load('comm', false), ALLORD = null, REP = null;
+const TITLES = { home: 'Overview', pending: 'Orders', packer: 'Packer', sup: 'Suppliers', stock: 'Stock', report: 'Reports', more: 'More' };
+function applyView() { DATA = RAW && RAW.alt && COMM ? Object.assign({}, RAW, RAW.alt) : RAW; }
+applyView();
+
+function toast(t, kind) { const el = $('toast'); el.textContent = t; el.className = 'show ' + (kind || 'ok');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.className = '', kind === 'err' ? 3500 : 2000); }
+const errMsg = e => String(e && e.message || e || 'Error');
+const isNet = e => /failed to fetch|load failed|network/i.test(errMsg(e));
+function toastError(e) { toast(isNet(e) ? 'No internet — not saved' : errMsg(e), 'err'); }
+
+function apiPost(url, body) {
+  return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(r => r.json()).then(j => { if (!j.ok) { const e = new Error(j.error || 'Error'); e.auth = j.auth; throw e; } return j.data; });
+}
+function server(fn, arg) {
+  return apiPost(AUTH.url, { fn: fn, arg: arg || {}, token: AUTH.token, store: STORE })
+    .catch(e => { if (e.auth) { signOut(true); toast(errMsg(e), 'err'); } throw e; });
+}
+function setData(d) {
+  if (d.token) { AUTH.token = d.token; delete d.token; }
+  if (d.user) AUTH.user = d.user;
+  store('auth', AUTH);
+  if (d.lines) delete d.lines;
+  RAW = d; STORE = d.store; store('store', STORE); store('data2', d); ALLORD = null; REP = null; applyView(); renderAll();
+  if (TAB === 'report') loadReport();
+}
+function refresh(silent) {
+  const b = $('refBtn'); b.classList.add('spin');
+  return server('getData').then(setData).catch(e => { if (!silent && !e.auth) toastError(e); })
+    .finally(() => { b.classList.remove('spin'); hideSplash(); });
+}
+function save(fn, arg, okText, btn) {
+  if (btn) { btn.disabled = true; btn.dataset.t = btn.innerHTML; btn.textContent = 'Saving…'; }
+  arg.cid = cid();
+  return server(fn, arg).then(d => { setData(d); if (okText) toast(okText); return d; })
+    .catch(e => { if (!e.auth) toastError(e); return false; })
+    .finally(() => { if (btn && document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = btn.dataset.t; } });
+}
+const curStore = () => DATA && DATA.stores.filter(s => s.id === DATA.store)[0];
+
+/* ================= navigation ================= */
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
+function go(tab) {
+  if (tab === 'more' && isDesk()) tab = 'home';
+  TAB = tab;
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 's-' + tab));
+  $('pgTitle').textContent = tab === 'packer' && DATA ? DATA.opts.packer : TITLES[tab]; $('main').scrollTop = 0;
+  if (tab === 'report' && !REP && DATA) loadReport();
+  if (tab === 'pending' && !LIVE_F[PFILTER] && !ALLORD && DATA) loadOrders();
+}
+addEventListener('resize', () => { if (TAB === 'more' && isDesk()) go('home'); });
+function renderAll() {
+  if (!DATA || !DATA.summary) return;
+  const st = curStore(), sub = DATA.lastUpload ? 'Last Meesho upload · ' + DATA.lastUpload : 'No Meesho file uploaded yet';
+  $('acctName1').textContent = st ? st.name : '—'; $('acctName2').innerHTML = esc(st ? st.name : '—') + (COMM ? '<span class="dot"></span>' : '');
+  $('nPkName').textContent = DATA.opts.packer;
+  $('upSub2').textContent = (st ? st.name + ' · ' : '') + sub;
+  const setCnt = (id, n) => { $(id).hidden = !n; $(id).textContent = n; };
+  setCnt('nPend', DATA.pending.length); setCnt('tPend', DATA.returns.length); setCnt('nSku', DATA.skus.length);
+  $('meName').textContent = DATA.user.name; $('meUser').textContent = '@' + DATA.user.username + ' · Settings'; $('meAv').textContent = initials(DATA.user.name);
+  renderHome(); renderPending(); renderPacker(); renderSuppliers(); renderStock(); renderReport(); renderMore();
+}
+
+/* ================= account switcher ================= */
+function openAccounts() {
+  const list = DATA.stores.map(s => '<button class="opt' + (s.id === DATA.store ? ' on' : '') + '" data-st="' + esc(s.id) + '"><div class="av">' + esc(initials(s.name)) +
+    '</div><div class="m"><div class="t">' + esc(s.name) + '</div><div class="s">' + s.summary.orders + ' orders · profit <span class="' + cls(s.summary.profit) + '">' + rs(s.summary.profit) +
+    '</span></div></div><span class="ck">' + ic('check') + '</span></button>').join('');
+  openSheet('Meesho accounts', 'Switch account or add a new one', list +
+    '<div class="sec-h">Add a Meesho account</div><div style="display:flex;gap:8px"><input class="field" id="nsName" placeholder="Account name, e.g. Second Shop"><button class="btn sm" id="nsGo">Add</button></div>' +
+    '<div class="note">Each account keeps its own orders, payments, stock, suppliers and profit.</div>');
+  $('shB').querySelectorAll('[data-st]').forEach(b => b.onclick = () => switchStore(b.dataset.st));
+  $('nsGo').onclick = () => save('addStore', { name: $('nsName').value }, 'Account added', $('nsGo')).then(d => { if (d) closeSheet(); });
+}
+function switchStore(id) {
+  if (id === STORE) return closeSheet();
+  STORE = id; closeSheet(); $('main').scrollTop = 0;
+  const b = $('refBtn'); b.classList.add('spin');
+  server('getData').then(d => { setData(d); toast('Switched to ' + curStore().name); }).catch(e => { if (!e.auth) toastError(e); }).finally(() => b.classList.remove('spin'));
+}
+$('sAcct').onclick = () => openAccounts(); $('mAcct').onclick = () => openAccounts();
+
+/* ================= OVERVIEW ================= */
+function kpi(c, icn, k, v, s, id) {
+  return '<' + (id ? 'button id="' + id + '"' : 'div') + ' class="kpi ' + c + '"><div class="k"><i>' + ic(icn) + '</i>' + k + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></' + (id ? 'button' : 'div') + '>';
+}
+function payPill(o) {
+  return o.pay === 'Upcoming' ? '<span class="pill p-up">Upcoming</span>' : o.pay === 'Received' ? '<span class="pill p-ok">Paid</span>' :
+    o.pay === 'Cancelled' ? '<span class="pill p-ret">Cancelled</span>' : '<span class="pill p-none">No payment data</span>';
+}
+function statusPill(s) {
+  const c = { Shipped: 'p-ship', Delivered: 'p-ok', Pending: 'p-pend', RTO: 'p-ret', Return: 'p-ret', Lost: 'p-ret', Cancelled: 'p-ret', Exchange: 'p-ship' }[s] || 'p-none';
+  return '<span class="pill ' + c + '">' + esc(s === 'Pending' ? 'Ready to ship' : s) + '</span>';
+}
+function accountsCard() {
+  const S = DATA.stores, t = k => S.reduce((a, s) => a + (s.summary[k] || 0), 0);
+  const row = s => '<tr data-st="' + esc(s.id) + '" class="' + (s.id === DATA.store ? 'cur' : '') + '"><td>' + esc(s.name) + '</td><td class="pos">' + rs(s.summary.toReceive) +
+    '</td><td class="neg">' + rs(s.summary.due) + '</td><td class="hide-s">' + rs(s.summary.stockValue) + '</td><td class="' + cls(s.summary.profit) + '">' + rs(s.summary.profit) + '</td></tr>';
+  return '<div class="card" style="margin-bottom:12px"><div class="ch"><h3>All your Meesho accounts</h3><button class="lnk" id="acAdd">+ Add account</button></div>' +
+    '<div style="overflow-x:auto"><table class="atbl"><thead><tr><th>Account</th><th>To receive</th><th>To pay</th><th class="hide-s">Stock</th><th>Profit</th></tr></thead><tbody>' +
+    S.map(row).join('') + '</tbody>' + (S.length > 1 ? '<tfoot><tr class="tot"><td>Total</td><td class="pos">' + rs(t('toReceive')) + '</td><td class="neg">' + rs(t('due')) +
+    '</td><td class="hide-s">' + rs(t('stockValue')) + '</td><td class="' + cls(t('profit')) + '">' + rs(t('profit')) + '</td></tr></tfoot>' : '') + '</table></div>' +
+    '<div class="note" style="margin-bottom:0">Tap an account to open it. Profit includes upcoming Meesho payments.</div></div>';
+}
+function renderHome() {
+  const S = DATA.summary, st = curStore(), pk = esc(DATA.opts.packer);
+  let h = '<div class="ph"><div><h1>' + esc(st ? st.name : 'Overview') + '</h1><p>Money to come, money to pay, profit and stock for this account.</p></div></div>';
+  h += '<div class="kpis">' +
+    kpi('in', 'in', 'To receive', rs(S.toReceive), 'Meesho ' + rs(S.meeshoUpcoming) + (S.packerOwed > 0.5 ? ' · ' + pk + ' ' + rs(S.packerOwed) : ''), 'kIn') +
+    kpi('out', 'out', 'To pay', rs(S.due), rs(S.payNow) + ' due now', 'kOut') +
+    kpi('pf', 'chart', 'Profit to date', '<span class="' + (S.profit < 0 ? 'neg' : '') + '">' + rs(S.profit) + '</span>', 'Realised ' + rs(S.profitRealised), 'kPf') +
+    kpi('st', 'box', 'Stock value', rs(S.stockValue), S.stockPcs + ' pcs' + (S.usesPacker ? ' · ' + S.packerPcs + ' at ' + pk : ''), 'kSt') + '</div>';
+  if (COMM) h += '<div class="card" style="margin-bottom:12px;border-color:rgba(59,130,246,.35)"><div class="mini"><div><span>Your commission</span><b class="pos">' + rs(S.myCommission) +
+    '</b></div><div><span>Profit + commission</span><b class="' + cls(S.profit + S.myCommission) + '">' + rs(S.profit + S.myCommission) + '</b></div></div></div>';
+  let alerts = '';
+  const neg = DATA.products.filter(p => p.atPacker < 0);
+  if (neg.length) alerts += '<button class="alert" id="aNeg"><span class="ai">' + ic('hand') + '</span>' + pk + ' stock below zero: ' + esc(neg.map(p => p.name).join(', ')) + '<b>Fix</b></button>';
+  if (S.noDataOrders) alerts += '<button class="alert" id="aNo"><span class="ai">' + ic('truck') + '</span>' + S.noDataOrders + ' order' + (S.noDataOrders === 1 ? '' : 's') + ' not in any payment file yet<b>View</b></button>';
+  if (DATA.returns.length) alerts += '<button class="alert pk" id="aRet"><span class="ai">' + ic('ret') + '</span>Returns waiting to be checked<b>' + DATA.returns.length + '</b></button>';
+  if (DATA.skus.length) alerts += '<button class="alert pk" id="aSku"><span class="ai">' + ic('link') + '</span>New SKUs to map to a product<b>' + DATA.skus.length + '</b></button>';
+  if (!S.orders) alerts += '<button class="alert pk" id="aUp"><span class="ai">' + ic('up') + '</span>Upload this account’s Meesho Orders CSV and Payment file to begin<b>Upload</b></button>';
+  const up = DATA.pending.filter(o => o.pay === 'Upcoming').slice(0, 6);
+  const left = '<div class="card"><div class="ch"><h3>Upcoming Meesho payments</h3><button class="lnk" id="seeUp">See all</button></div>' +
+    (up.length ? '<div class="rows">' + up.map(o => '<button class="row" data-o="' + esc(o.sub) + '"><div class="av">' + ic('box') + '</div><div class="m"><div class="t">' + esc(o.product) +
+      '</div><div class="s">' + shortDate(o.date) + ' · ' + esc(o.status) + '</div></div><div class="r pos">' + rs(o.upcoming, 2) + '<small>estimate</small></div></button>').join('') + '</div>'
+      : '<div class="empty">No upcoming payments right now.</div>') + '</div>' +
+    '<div class="card"><div class="ch"><h3>This account at a glance</h3></div><div class="mini">' +
+      '<div><span>Came in (Meesho + ' + pk + ')</span><b>' + rs(S.inBank) + '</b></div><div><span>Cash position</span><b class="' + cls(S.cash) + '">' + rs(S.cash) + '</b></div>' +
+      '<div><span>Paid to suppliers</span><b>' + rs(S.paidSup) + '</b></div><div><span>Expenses</span><b>' + rs(S.expenses) + '</b></div>' +
+      '<div><span>Total bought</span><b>' + rs(S.purchases) + '</b></div><div><span>Ads / other Meesho</span><b class="' + cls(S.extra) + '">' + rs(S.extra) + '</b></div>' +
+      (S.loss ? '<div><span>Extra loss (returns)</span><b class="neg">' + rs(S.loss) + '</b></div>' : '') + '</div></div>';
+  const owe = DATA.suppliers.filter(s => Math.abs(s.due) > 0.5).sort((a, b) => b.payNow - a.payNow || b.due - a.due);
+  const right = (alerts ? '<div style="margin-bottom:4px">' + alerts + '</div>' : '') +
+    '<div class="card"><div class="ch"><h3>To pay — by supplier</h3><button class="lnk" id="seeSup">All suppliers</button></div>' +
+    (owe.length ? '<div class="rows">' + owe.map(s => '<button class="row" data-sup="' + esc(s.name) + '"><div class="av">' + esc(initials(s.name)) + '</div><div class="m"><div class="t">' + esc(s.name) +
+      '</div><div class="s">' + (s.payNow > 0 ? '<span class="wrn">' + rs(s.payNow) + ' due now</span>' : 'Nothing due right now') + '</div></div><div class="r ' + (s.due > 0 ? 'neg' : 'pos') + '">' + rs(s.due) +
+      '<small>' + (s.due < 0 ? 'advance' : 'balance') + '</small></div></button>').join('') + '</div>' : '<div class="empty">You owe no supplier anything.</div>') + '</div>' +
+    '<div class="card"><div class="ch"><h3>' + pk + '</h3><button class="lnk" id="seePk">Open</button></div><div class="mini">' +
+      '<div><span>Stock at ' + pk + '</span><b>' + S.packerPcs + ' pcs</b></div><div><span>Value</span><b>' + rs(S.packerValue) + '</b></div>' +
+      '<div><span>' + pk + ' owes you</span><b class="' + (S.packerOwed > 0.5 ? 'pos' : '') + '">' + rs(S.packerOwed) + '</b></div><div><span>Sold on own account</span><b>' + S.packerSoldPcs + ' pcs</b></div></div></div>';
+  h += '<div class="grid2"><div>' + left + '</div><div>' + right + '</div></div>';
+  h += '<div style="margin-top:16px">' + accountsCard() + '</div>';
+  $('s-home').innerHTML = h;
+  const on = (id, f) => { if ($(id)) $(id).onclick = f; };
+  const pend = f => () => { PFILTER = f; renderPending(); go('pending'); };
+  on('kIn', pend('up')); on('seeUp', pend('up')); on('kPf', () => go('report'));
+  on('kOut', () => go('sup')); on('seeSup', () => go('sup')); on('kSt', () => go('stock')); on('seePk', () => go('packer')); on('aNeg', () => go('packer'));
+  on('aNo', pend('none')); on('aRet', pend('ret')); on('aSku', openSkus);
+  on('aUp', () => $('filePick').click()); on('acAdd', openAccounts);
+  $('s-home').querySelectorAll('tr[data-st]').forEach(r => r.onclick = () => switchStore(r.dataset.st));
+  bindOpeners($('s-home'));
+}
+function bindOpeners(root) {
+  root.querySelectorAll('[data-o]').forEach(b => b.onclick = () => openOrder(b.dataset.o));
+  root.querySelectorAll('[data-sup]').forEach(b => b.onclick = () => openSupplier(b.dataset.sup));
+  root.querySelectorAll('[data-ret]').forEach(b => b.onclick = () => openReturn(b.dataset.ret));
+}
+
+/* ================= ORDERS ================= */
+// all / up / none / ret come with the app data; done / canc / every need the full order list (loaded when opened)
+const LIVE_F = { all: 1, up: 1, none: 1, ret: 1 };
+const toOrd = a => ({ sub: a[0], date: a[1], sku: a[2], product: a[3], qty: a[4], status: a[5], pay: a[6], received: a[7], upcoming: a[8],
+                      cost: a[9], profit: a[10], state: a[11], awb: a[12], checked: a[13] });
+function loadOrders() {
+  if (loadOrders.p) return loadOrders.p;
+  loadOrders.p = server('getOrders', { comm: COMM }).then(r => { ALLORD = r.orders.map(toOrd); if (TAB === 'pending') renderPending(); return ALLORD; })
+    .catch(e => { if (!e.auth) toastError(e); return null; }).finally(() => { loadOrders.p = null; });
+  return loadOrders.p;
+}
+const isRet = o => /RTO|Return|Lost/.test(o.status);
+function renderPending() {
+  const P = DATA.pending, R = DATA.returns, up = P.filter(o => o.pay === 'Upcoming'), none = P.filter(o => o.pay !== 'Upcoming');
+  const A = ALLORD, done = A ? A.filter(o => o.pay === 'Received') : null, canc = A ? A.filter(o => o.status === 'Cancelled' || isRet(o) || o.checked) : null;
+  const chip = (k, t, n) => '<button class="chip' + (PFILTER === k ? ' on' : '') + '" data-f="' + k + '">' + t + (n === null || n === undefined ? '' : '<span>' + n + '</span>') + '</button>';
+  let h = '<div class="ph"><div><h1>Orders</h1><p>Pending, completed and cancelled orders of this account.</p></div><button class="btn sm sec" id="oScan">' + ic('scan', 'width:16px;height:16px') + 'Scan</button></div>' +
+    '<div class="tools"><div class="chips">' + chip('all', 'Pending', P.length) + chip('up', 'Upcoming payment', up.length) + chip('none', 'No payment data', none.length) +
+    chip('ret', 'Returns to check', R.length) + chip('done', 'Completed', done ? done.length : null) + chip('canc', 'Cancelled / returns', canc ? canc.length : null) +
+    chip('every', 'All', A ? A.length : null) + '</div>' +
+    (PFILTER === 'ret' ? '' : '<div class="search">' + ic('search') + '<input class="field" id="pSearch" placeholder="Search order no, AWB, product, SKU, state" value="' + esc(PSEARCH) + '"></div>') + '</div>';
+  if (PFILTER === 'ret') {
+    h += R.length ? '<div class="card"><div class="note" style="margin-top:0">Mark each parcel when it comes back (or scan it). Only “Received OK” adds the piece back to stock.</div><div class="rows">' +
+      R.map(r => '<button class="row" data-ret="' + esc(r.sub) + '"><div class="av" style="color:var(--out)">' + ic('ret') + '</div><div class="m"><div class="t">' + esc(r.product || 'Unmapped SKU') +
+        '</div><div class="s">' + esc(r.sub) + ' · ' + esc(r.reason || r.type) + '</div></div><div class="r"><span class="pill p-ret">Check</span><small>' + r.qty + ' pc</small></div></button>').join('') + '</div></div>'
+      : '<div class="card empty">No returns waiting to be checked.</div>';
+  } else if (!LIVE_F[PFILTER] && !A) {
+    h += '<div class="card empty">Loading orders…</div>';
+  } else {
+    let list = { up: up, none: none, all: P, done: done, canc: canc, every: A }[PFILTER] || P;
+    const q = PSEARCH.trim().toLowerCase();
+    if (q) list = list.filter(o => [o.sub, o.awb, o.product, o.sku, o.state, o.status].join(' ').toLowerCase().indexOf(q) > -1);
+    const tot = list.reduce((a, o) => a + (o.pay === 'Received' ? o.received : o.upcoming), 0), pf = list.reduce((a, o) => a + (o.profit || 0), 0);
+    if (tot) h += '<div class="note">' + list.length + ' orders · Meesho amount <b class="pos">' + rs(tot) + '</b> · profit <b class="' + cls(pf) + '">' + rs(pf) + '</b></div>';
+    const amt = o => o.pay === 'Upcoming' ? '<span class="pos">' + rs(o.upcoming, 2) + '</span>' : o.pay === 'Received' ? rs(o.received, 2) : '<span class="mut">—</span>';
+    h += list.length ? '<div class="tbl"><div class="th"><span>Date</span><span>Product</span><span>Order no</span><span>Status</span><span>Payment</span><span style="text-align:right">Amount</span><span style="text-align:right">Profit</span></div>' +
+      list.slice(0, 400).map(o => '<button class="tr" data-o="' + esc(o.sub) + '"><span class="c-d">' + shortDate(o.date) + '</span><span class="c-p">' + esc(o.product) +
+        '</span><span class="c-o">' + esc(o.sub) + '</span><span class="c-st">' + statusPill(o.status) + '</span><span class="c-m">' + shortDate(o.date) + ' · ' + esc(o.status === 'Pending' ? 'Ready to ship' : o.status) + ' · ' + esc(o.sub) +
+        '</span><span class="c-s">' + payPill(o) + '</span><span class="c-a">' + amt(o) +
+        '</span><span class="c-pf">' + (o.profit === null ? '<span class="mut">—</span>' : '<span class="' + cls(o.profit) + '">' + rs(o.profit, 2) + '</span>') + '</span></button>').join('') + '</div>' +
+      (list.length > 400 ? '<div class="note">Showing 400 of ' + list.length + '. Use search to find others.</div>' : '')
+      : '<div class="card empty">' + (q ? 'Nothing matches “' + esc(PSEARCH) + '”.' : PFILTER === 'all' ? 'Nothing pending. Every order is paid.' : 'No orders here.') + '</div>';
+  }
+  $('s-pending').innerHTML = h;
+  $('s-pending').querySelectorAll('.chip').forEach(b => b.onclick = () => { PFILTER = b.dataset.f; renderPending(); if (!LIVE_F[PFILTER] && !ALLORD) loadOrders(); });
+  $('oScan').onclick = openScan;
+  bindOpeners($('s-pending'));
+  const s = $('pSearch');
+  if (s) s.oninput = () => { PSEARCH = s.value; const pos = s.selectionStart; renderPending(); const n = $('pSearch'); n.focus(); n.setSelectionRange(pos, pos); };
+}
+const kv = (k, v) => '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>';
+const findOrd = sub => DATA.pending.filter(x => x.sub === sub)[0] || (ALLORD || []).filter(x => x.sub === sub)[0];
+function openOrder(sub) {
+  const o = findOrd(sub); if (!o) return;
+  const amtLabel = o.pay === 'Received' ? 'Received from Meesho' : 'Upcoming from Meesho', amtV = o.pay === 'Received' ? o.received : o.upcoming;
+  let h = '<div class="mini" style="margin-bottom:12px"><div><span>' + amtLabel + '</span><b class="pos">' + (o.pay === 'Upcoming' || o.pay === 'Received' ? rs(amtV, 2) : '—') + '</b></div>' +
+    '<div><span>' + (o.pay === 'Received' ? 'Profit' : 'Expected profit') + '</span><b class="' + cls(o.profit) + '">' + (o.profit === null ? '—' : rs(o.profit, 2)) + '</b></div></div>' +
+    '<div class="card">' + kv('Status', statusPill(o.status)) + kv('Payment', payPill(o)) + kv('Product', esc(o.product)) + kv('SKU', esc(o.sku)) + kv('Sub order no', esc(o.sub)) +
+    (o.awb ? kv('AWB', esc(o.awb)) : '') + kv('Order date', fullDate(o.date)) + kv('Qty', o.qty) + (o.meeshoStatus ? kv('Meesho status', esc(o.meeshoStatus)) : '') +
+    (o.updated ? kv('Status updated', fullDate(o.updated)) : '') + kv('Customer state', esc(o.state) || '—') + '</div>' +
+    '<div class="card">' + (o.received && o.pay !== 'Received' ? kv('Already received', rs(o.received, 2)) : '') + kv('Product cost', rs(o.cost, 2)) + (o.price ? kv('Listed price', rs(o.price, 2)) : '') + '</div>';
+  const ck = o.check && typeof o.check === 'object' ? o.check : null;
+  if (ck) h += '<div class="card">' + kv('Reason', esc(ck.reason || '—')) + kv('Came back', esc(ck.back ? ck.back.replace(' (restock)', '') : 'Not yet')) + (ck.loss ? kv('Extra loss', '<span class="neg">' + rs(ck.loss) + '</span>') : '') + '</div>';
+  h += '<button class="btn sec" id="ooCk">' + ic('ret', 'width:17px;height:17px') + (ck || o.checked ? 'Edit cancel / return check' : 'Cancelled or returned? Mark it') + '</button>';
+  if (o.pay !== 'Received') h += '<div class="note">' + (o.pay === 'Upcoming' ? '“Upcoming” is Meesho’s estimate. It becomes final when you upload the paid payment file.'
+      : 'This order is not in any Meesho payment file yet. Upload the latest Payment file to see its amount.') + '</div>';
+  openSheet(o.product || 'Order', shortDate(o.date) + ' · ' + o.sub, h);
+  $('ooCk').onclick = () => (ck ? Promise.resolve({ order: o }) : server('findOrder', { code: o.sub, comm: COMM })).then(r => openCheck(r.order || o)).catch(toastError);
+}
+function openReturn(sub) {
+  const r = DATA.returns.filter(x => x.sub === sub)[0]; if (!r) return;
+  server('findOrder', { code: sub, comm: COMM }).then(x => openCheck(x.order || { sub: r.sub, product: r.product, sku: '', qty: r.qty, date: r.date, status: r.type, pay: '' }))
+    .catch(e => { if (!e.auth) toastError(e); });
+}
+// Cancelled / returned: why, what came back, any extra loss
+function openCheck(o, scanned) {
+  const c = o.check || {}, R = DATA.opts.ret, canc = o.status === 'Cancelled';
+  let back = c.back || '';
+  const opt = (v, t, s) => '<button class="opt' + (back === v ? ' on' : '') + '" data-b="' + esc(v) + '"><div class="m"><div class="t">' + t + '</div><div class="s">' + s + '</div></div><span class="ck">' + ic('check') + '</span></button>';
+  const h = (scanned ? '<div class="alert pk" style="cursor:default"><span class="ai">' + ic('check') + '</span>Found: ' + esc(o.product) + '<b>' + esc(o.status === 'Pending' ? 'Ready to ship' : o.status) + '</b></div>' : '') +
+    '<div class="card">' + kv('Order no', esc(o.sub)) + (o.awb ? kv('AWB', esc(o.awb)) : '') + kv('Product', esc(o.product)) + (o.sku ? kv('SKU', esc(o.sku)) : '') + kv('Qty', o.qty || 1) +
+    (o.date ? kv('Order date', fullDate(o.date)) : '') + kv('Status', statusPill(o.status)) + (o.pay ? kv('Payment', payPill(o)) : '') + (o.profit !== null && o.profit !== undefined ? kv('Profit now', '<span class="' + cls(o.profit) + '">' + rs(o.profit, 2) + '</span>') : '') + '</div>' +
+    '<label class="fl" style="margin-top:16px">Reason</label><select class="field" id="ckR"><option value="">Pick a reason</option>' +
+    DATA.opts.reasons.map(x => '<option' + (c.reason === x ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>' +
+    '<div class="sec-h">What came back?</div>' + (canc ? '<div class="note" style="margin-top:0">Meesho shows this order as cancelled, so the piece never left your stock.</div>' : '') +
+    opt(R[0], 'Received OK', canc ? 'Just a record (stock already counted)' : 'Piece is fine — goes back to stock') + opt(R[1], 'Received damaged', 'Came back but cannot be sold') +
+    opt(R[2], 'Not received', 'Parcel lost / never came back') + opt('', 'Nothing yet', 'Still waiting for the parcel') +
+    '<div class="two"><div><label class="fl" style="margin-top:14px">Extra loss ₹</label><input class="field" id="ckL" type="number" inputmode="decimal" value="' + (c.loss || '') + '" placeholder="0"></div>' +
+    '<div><label class="fl" style="margin-top:14px">Note</label><input class="field" id="ckN" value="' + esc(c.note || '') + '" placeholder="Optional"></div></div>' +
+    '<div class="note">Extra loss = money lost that is not in the Meesho payment already (packing, tape, your own courier…). It is taken off profit.</div>' +
+    '<button class="btn" id="ckGo">Save</button>' + (scanned ? '<button class="btn sec" id="ckNext">' + ic('scan', 'width:17px;height:17px') + 'Scan next parcel</button>' : '');
+  openSheet(scanned ? 'Scanned parcel' : 'Cancelled / returned', o.sub, h);
+  $('shB').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { back = b.dataset.b; $('shB').querySelectorAll('[data-b]').forEach(x => x.classList.toggle('on', x === b)); });
+  $('ckGo').onclick = () => save('checkOrder', { sub: o.sub, reason: $('ckR').value, back: back, loss: $('ckL').value, note: $('ckN').value }, 'Saved', $('ckGo'))
+    .then(d => { if (d) { if (scanned) openScan(); else closeSheet(); } });
+  if ($('ckNext')) $('ckNext').onclick = openScan;
+}
+
+/* ================= PACKER ================= */
+function renderPacker() {
+  const S = DATA.summary, pk = esc(DATA.opts.packer), P = DATA.products.slice().sort((a, b) => b.atPacker - a.atPacker);
+  let h = '<div class="ph"><div><h1>' + pk + '</h1><p>Stock kept at ' + pk + '’s place, and money ' + pk + ' owes you for pieces sold on their own Meesho account.</p></div>' +
+    '<button class="btn sm sec" id="pkRen">' + ic('edit', 'width:15px;height:15px') + 'Name</button></div>' +
+    '<div class="kpis">' + kpi('st', 'box', 'Stock at ' + pk, S.packerPcs + ' pcs', rs(S.packerValue) + ' value') +
+    kpi('in', 'in', pk + ' owes you', rs(S.packerOwed), S.packerSoldPcs + ' pcs sold on own account') +
+    kpi('pf', 'check', 'Paid by ' + pk, rs(S.packerPaid), 'of ' + rs(S.packerSold)) +
+    kpi('st', 'box', 'With you', S.withMePcs + ' pcs', 'not yet given') + '</div>' +
+    '<div class="actions">' +
+    '<button class="btn" data-mv="Given to packer">' + ic('out') + 'Give stock</button>' +
+    '<button class="btn sec" data-mv="Taken back">' + ic('in') + 'Take back</button>' +
+    '<button class="btn sec" data-mv="Packer sold">' + ic('chart') + pk + ' sold</button>' +
+    '<button class="btn sec" id="pkPay">' + ic('check') + pk + ' paid you</button>' +
+    '<button class="btn sec" id="pkCount">' + ic('list') + 'Count check</button>' +
+    '<button class="btn sec" id="pkLab">' + ic('file') + 'Labels PDF</button></div>';
+  h += '<div class="card"><div class="ch"><h3>Pieces at ' + pk + '</h3></div>' + (P.length ? '<div class="scroll-x"><table class="rt"><thead><tr><th>Product</th><th>At ' + pk + '</th><th>With you</th><th>Value</th></tr></thead><tbody>' +
+    P.map(p => '<tr><td><b>' + esc(p.name) + '</b></td><td class="' + (p.atPacker < 0 ? 'neg' : '') + '"><b>' + p.atPacker + '</b></td><td>' + p.withMe + '</td><td>' + rs(p.packerValue) + '</td></tr>').join('') +
+    '</tbody><tfoot><tr class="tot"><td>Total</td><td>' + S.packerPcs + '</td><td>' + S.withMePcs + '</td><td>' + rs(S.packerValue) + '</td></tr></tfoot></table></div>' : '<div class="empty">Add products first.</div>') +
+    '<div class="note" style="margin-bottom:0">At ' + pk + ' = given − taken back − your Meesho orders shipped − ' + pk + '’s own sales + returns received OK. Purchases marked “straight to ' + pk + '” count as given.</div></div>';
+  const hist = DATA.recent.filter(r => r.who === 'packer');
+  h += '<div class="card"><div class="ch"><h3>History</h3></div>' + (hist.length ? '<div class="rows">' + hist.slice(0, 60).map(entryRow).join('') + '</div>' : '<div class="empty">Nothing yet. Start with “Give stock”.</div>') + '</div>';
+  $('s-packer').innerHTML = h;
+  $('s-packer').querySelectorAll('[data-mv]').forEach(b => b.onclick = () => openMove(b.dataset.mv));
+  $('pkPay').onclick = openPackPay; $('pkCount').onclick = () => openCount(); $('pkLab').onclick = openLabels;
+  $('pkRen').onclick = () => { openSheet('Packer name', 'Who keeps your stock and ships', '<label class="fl">Name</label><input class="field" id="pnN" value="' + esc(DATA.opts.packer) + '"><button class="btn" id="pnGo">Save</button>');
+    $('pnGo').onclick = () => save('setPacker', { name: $('pnN').value }, 'Saved', $('pnGo')).then(d => { if (d) { closeSheet(); go(TAB); } }); };
+  bindDeletes(null, $('s-packer'));
+}
+const prodOpts = (sel) => '<option value="">Pick product</option>' + DATA.opts.products.map(x => '<option' + (x === sel ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+const prodOf = n => DATA.products.filter(p => p.name === n)[0];
+function openMove(type, product) {
+  const pk = DATA.opts.packer, sold = type === 'Packer sold';
+  const title = { 'Given to packer': 'Give stock to ' + pk, 'Taken back': 'Take stock back from ' + pk, 'Packer sold': pk + ' sold (own Meesho account)' }[type];
+  let h = '<label class="fl">Product</label><select class="field" id="mvP">' + prodOpts(product) + '</select><div class="note" id="mvInfo"></div>' +
+    '<div class="two"><div><label class="fl" style="margin-top:14px">Qty (pcs)</label><input class="field" id="mvQ" type="number" inputmode="numeric"></div>' +
+    '<div><label class="fl" style="margin-top:14px">Date</label><input class="field" id="mvD" type="date" value="' + today() + '"></div></div>';
+  if (sold) h += '<div class="two"><div><label class="fl" style="margin-top:14px">Rate per pc ₹</label><input class="field" id="mvR" type="number" inputmode="decimal"></div>' +
+    (COMM ? '<div><label class="fl" style="margin-top:14px">Commission per pc ₹</label><input class="field" id="mvC" type="number" inputmode="decimal"></div>' : '<div></div>') + '</div>' +
+    '<div class="sum">' + esc(pk) + ' owes you<b id="mvT">₹0</b></div>';
+  h += '<label class="fl" style="margin-top:14px">Note</label><input class="field" id="mvN" placeholder="Optional"><button class="btn" id="mvGo">Save</button>' +
+    (sold ? '<div class="note">Only the count and money are saved — not ' + esc(pk) + '’s order details.</div>' : '');
+  openSheet(title, 'For ' + curStore().name, h);
+  const upd = () => { const p = prodOf($('mvP').value);
+    $('mvInfo').innerHTML = p ? 'At ' + esc(pk) + ': <b>' + p.atPacker + '</b> pcs · with you: <b>' + p.withMe + '</b> pcs' : '';
+    if (sold && p && !$('mvR').dataset.t) $('mvR').value = p.realCostPc;
+    if (sold && COMM && p && !$('mvC').dataset.t) $('mvC').value = p.comm || 0;
+    if (sold) $('mvT').textContent = rs((+$('mvQ').value || 0) * ((+$('mvR').value || 0) + (COMM ? +$('mvC').value || 0 : 0)), 2); };
+  $('mvP').onchange = upd; $('mvQ').oninput = upd; if (sold) { $('mvR').oninput = () => { $('mvR').dataset.t = 1; upd(); }; if (COMM) $('mvC').oninput = () => { $('mvC').dataset.t = 1; upd(); }; }
+  upd();
+  $('mvGo').onclick = () => save('addMove', { type: type, product: $('mvP').value, qty: $('mvQ').value, date: $('mvD').value, note: $('mvN').value,
+    rate: sold ? $('mvR').value : undefined, comm: sold && COMM ? $('mvC').value : undefined }, 'Saved', $('mvGo')).then(d => { if (d) closeSheet(); });
+}
+function openCount() {
+  const pk = DATA.opts.packer;
+  openSheet('Count check', 'Count the pieces at ' + pk + '’s place', '<div class="note" style="margin-top:0">Type what you actually counted. The app saves the difference as a correction.</div>' +
+    '<label class="fl">Product</label><select class="field" id="ccP">' + prodOpts() + '</select><div class="note" id="ccInfo"></div>' +
+    '<label class="fl" style="margin-top:14px">Counted pcs</label><input class="field" id="ccN" type="number" inputmode="numeric">' +
+    '<label class="fl" style="margin-top:14px">Note</label><input class="field" id="ccNote" placeholder="Optional"><button class="btn" id="ccGo">Save count</button>');
+  $('ccP').onchange = () => { const p = prodOf($('ccP').value); $('ccInfo').innerHTML = p ? 'App says <b>' + p.atPacker + '</b> pcs at ' + esc(pk) : ''; };
+  $('ccGo').onclick = () => save('countPacker', { product: $('ccP').value, counted: $('ccN').value, note: $('ccNote').value, date: today() }, 'Count saved', $('ccGo')).then(d => { if (d) closeSheet(); });
+}
+function openPackPay() {
+  const pk = DATA.opts.packer, S = DATA.summary;
+  openSheet(pk + ' paid you', 'Owes you ' + rs(S.packerOwed), '<div class="two"><div><label class="fl">Amount ₹</label><input class="field" id="ppA" type="number" inputmode="decimal" value="' + (S.packerOwed > 0 ? Math.round(S.packerOwed * 100) / 100 : '') + '"></div>' +
+    '<div><label class="fl">Mode</label><select class="field" id="ppM">' + DATA.opts.modes.map(m => '<option>' + esc(m) + '</option>').join('') + '</select></div></div>' +
+    '<label class="fl" style="margin-top:14px">Date</label><input class="field" id="ppD" type="date" value="' + today() + '">' +
+    '<label class="fl" style="margin-top:14px">Note</label><input class="field" id="ppN" placeholder="Optional"><button class="btn" id="ppGo">Save</button>');
+  $('ppGo').onclick = () => save('addPackerPay', { amount: $('ppA').value, mode: $('ppM').value, date: $('ppD').value, note: $('ppN').value }, 'Saved', $('ppGo')).then(d => { if (d) closeSheet(); });
+}
+
+/* ================= SUPPLIERS ================= */
+function renderSuppliers() {
+  const S = DATA.summary, list = DATA.suppliers.slice().sort((a, b) => b.payNow - a.payNow || b.due - a.due);
+  let h = '<div class="ph"><div><h1>Suppliers</h1><p>What you owe, and what is due now for pieces that are sold and paid for.</p></div><button class="btn sm sec" id="supAdd">' + ic('plus', 'width:16px;height:16px') + 'Add supplier</button></div>' +
+    '<div class="kpis" style="grid-template-columns:1fr 1fr">' + kpi('out', 'out', 'Balance due', rs(S.due), 'all suppliers') + kpi('pf', 'clock', 'Due now', '<span class="wrn">' + rs(S.payNow) + '</span>', 'for sold pieces already paid to you') + '</div>';
+  h += list.length ? '<div class="sgrid">' + list.map(s => {
+    const pct = s.purchases > 0 ? Math.min(100, Math.round(s.paid / s.purchases * 100)) : 0;
+    return '<button class="card scard" data-sup="' + esc(s.name) + '"><div class="top"><div class="av">' + esc(initials(s.name)) + '</div><div style="flex:1;min-width:0"><div class="nm">' + esc(s.name) +
+      '</div><div class="sub">' + esc(s.note || s.pcs + ' pcs bought') + '</div></div>' + (s.payNow > 0 ? '<span class="pill p-up">' + rs(s.payNow) + ' due now</span>' : '') + '</div>' +
+      '<div class="mini"><div><span>Balance due</span><b class="' + (s.due > 0 ? 'neg' : (s.due < 0 ? 'pos' : '')) + '">' + rs(s.due) + '</b></div><div><span>Purchases</span><b>' + rs(s.purchases) + '</b></div></div>' +
+      '<div class="meter"><i style="width:' + pct + '%"></i></div><div class="sub">' + pct + '% paid · ' + rs(s.paid) + ' so far</div></button>';
+  }).join('') + '</div>' : '<div class="card empty">No suppliers yet. Add the people you buy stock from.</div>';
+  h += '<div class="note">Supplier dues always use the real base rate you pay them.</div>';
+  $('s-sup').innerHTML = h;
+  bindOpeners($('s-sup'));
+  $('supAdd').onclick = () => openNameForm('addSupplier', 'Supplier', 'Phone / note');
+}
+function openSupplier(name) {
+  const s = DATA.suppliers.filter(x => x.name === name)[0]; if (!s) return;
+  const amt = s.payNow > 0 ? s.payNow : (s.due > 0 ? s.due : '');
+  let h = '<div class="mini" style="margin-bottom:12px"><div><span>Balance due</span><b class="' + (s.due > 0 ? 'neg' : 'pos') + '">' + rs(s.due) + '</b></div><div><span>Due now</span><b class="wrn">' + rs(s.payNow) + '</b></div></div>' +
+    '<div class="card">' + kv('Pieces bought', s.pcs) + kv('Total purchases', rs(s.purchases)) + kv('Paid so far', rs(s.paid)) + kv('Phone / note', esc(s.note) || '—') +
+    '<button class="linkbtn" id="spRen">' + ic('edit', 'width:13px;height:13px;vertical-align:-2px') + ' Edit name or note</button></div>' +
+    '<div class="card"><div class="ch"><h3>Record a payment</h3></div>' +
+    '<label class="fl">Amount ₹</label><input class="field" id="spAmt" type="number" inputmode="decimal" value="' + (amt ? Math.round(amt * 100) / 100 : '') + '">' +
+    '<div class="two"><div><label class="fl" style="margin-top:14px">Date</label><input class="field" id="spDate" type="date" value="' + today() + '"></div>' +
+    '<div><label class="fl" style="margin-top:14px">Mode</label><select class="field" id="spMode">' + DATA.opts.modes.map(m => '<option>' + esc(m) + '</option>').join('') + '</select></div></div>' +
+    '<label class="fl" style="margin-top:14px">Note</label><input class="field" id="spNote" placeholder="Optional"><button class="btn" id="spGo">Save payment</button>' +
+    '<button class="btn sec" id="spRet">' + ic('ret', 'width:17px;height:17px') + 'Return stock to ' + esc(s.name) + '</button></div>';
+  const hist = DATA.recent.filter(r => r.who === s.name);
+  h += '<div class="card"><div class="ch"><h3>History</h3></div>' + (hist.length ? '<div class="rows">' + hist.map(entryRow).join('') + '</div>' : '<div class="empty">No entries yet.</div>') + '</div>';
+  openSheet(s.name, s.note || 'Supplier', h);
+  $('spGo').onclick = () => save('addSupplierPay', { supplier: s.name, amount: $('spAmt').value, date: $('spDate').value, mode: $('spMode').value, note: $('spNote').value },
+    'Payment saved', $('spGo')).then(d => { if (d) openSupplier(name); });
+  $('spRen').onclick = () => openRename('supplier', s.name, s.note, 'Phone / note');
+  $('spRet').onclick = () => { PRESUP = s.name; openAdd('ret'); };
+  bindDeletes(() => openSupplier(name));
+}
+function entryRow(r) {
+  const icn = { purchase: 'box', payment: 'out', expense: 'list', move: 'hand', packpay: 'in', retsup: 'ret' }[r.kind] || 'list';
+  return '<div class="row"><div class="av">' + ic(icn) + '</div><div class="m"><div class="t">' + esc(r.title) + '</div><div class="s">' + shortDate(r.date) +
+    (r.sub ? ' · ' + esc(r.sub) : '') + '</div></div><div class="r">' + (r.amount === null ? '<span class="mut">—</span>' : rs(r.amount)) + '<small><button class="del" data-del="' + esc(r.id) + '">Delete</button></small></div></div>';
+}
+function bindDeletes(after, root) {
+  (root || $('shB')).querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Confirm'; setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Delete'; }, 2500); return; }
+    save('deleteEntry', { id: b.dataset.del }, 'Deleted', b).then(d => { if (d && after) after(); });
+  });
+}
+function openRename(kind, old, note, noteLabel) {
+  openSheet('Edit ' + kind, old, '<label class="fl">Name</label><input class="field" id="rnName" value="' + esc(old) + '">' +
+    '<label class="fl" style="margin-top:14px">' + noteLabel + '</label><input class="field" id="rnNote" value="' + esc(note || '') + '">' +
+    '<div class="note">Renaming updates every purchase' + (kind === 'product' ? ' and SKU mapping' : ' and payment') + ' in this account.</div><button class="btn" id="rnGo">Save</button>');
+  $('rnGo').onclick = () => save('renameItem', { kind: kind, old: old, name: $('rnName').value, note: $('rnNote').value }, 'Saved', $('rnGo')).then(d => { if (d) closeSheet(); });
+}
+
+/* ================= STOCK ================= */
+function renderStock() {
+  const S = DATA.summary, pk = esc(DATA.opts.packer), P = DATA.products.slice().sort((a, b) => b.stockValue - a.stockValue);
+  let h = '<div class="ph"><div><h1>Stock</h1><p>' + S.stockPcs + ' pcs worth ' + rs(S.stockValue) + ' at base rate' + (S.usesPacker ? ' · ' + S.packerPcs + ' at ' + pk + ', ' + S.withMePcs + ' with you' : '') + '.</p></div>' +
+    '<button class="btn sm sec" id="prAdd">' + ic('plus', 'width:16px;height:16px') + 'Add product</button></div>';
+  h += P.length ? '<div class="sgrid">' + P.map((p, i) => {
+    const pct = p.bought > 0 ? Math.max(0, Math.min(100, Math.round(p.stock / p.bought * 100))) : 0;
+    return '<div class="card"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div class="av">' + ic('box') + '</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(p.name) +
+      '</div><div class="mut" style="font-size:12px">Base ' + rs(p.baseRate || p.realCostPc, 2) + ' / pc' + (COMM ? ' · comm ' + rs(p.comm, 2) : '') + ' · ' + p.skus + ' SKU' + (p.skus === 1 ? '' : 's') + '</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:800" class="' + (p.stock < 0 ? 'neg' : '') + '">' + p.stock +
+      '</div><div class="mut" style="font-size:11px">pcs</div></div></div>' +
+      (S.usesPacker ? '<div class="split"><div><span>With you</span><b>' + p.withMe + '</b></div><div><span>At ' + pk + '</span><b class="' + (p.atPacker < 0 ? 'neg' : '') + '">' + p.atPacker + '</b></div><div><span>Value</span><b>' + rs(p.stockValue) + '</b></div></div>' : '') +
+      '<div class="meter"><i style="width:' + pct + '%"></i></div><div class="mut" style="font-size:12px;margin-bottom:12px">' + p.bought + ' bought · ' + p.shipped + ' shipped' + (p.psold ? ' · ' + p.psold + ' sold by ' + pk : '') + (p.retSup ? ' · ' + p.retSup + ' returned' : '') + '</div>' +
+      '<div class="mini">' + (S.usesPacker ? '' : '<div><span>Stock value</span><b>' + rs(p.stockValue) + '</b></div>') + '<div><span>Profit / pc</span><b class="' + cls(p.perOrder) + '">' + (p.perOrder === null ? '—' : rs(p.perOrder, 2)) + '</b></div>' +
+      '<div><span>Net sold</span><b>' + p.netSold + ' pcs</b></div><div><span>Total profit</span><b class="' + cls(p.profit) + '">' + rs(p.profit) + '</b></div></div>' +
+      '<button class="linkbtn" style="margin-top:10px" data-ren="' + i + '">' + ic('edit', 'width:13px;height:13px;vertical-align:-2px') + ' Edit name, note, rate</button></div>';
+  }).join('') + '</div>' : '<div class="card empty">No products yet. Add your own product names (e.g. White, Black, Bhungli), then map Meesho SKUs to them.</div>';
+  const C = DATA.combos;
+  h += '<div class="card" style="margin-top:12px"><div class="ch"><h3>Combos (product types)</h3><button class="lnk" id="cbAdd">+ New combo</button></div>' +
+    (C.length ? '<div class="rows">' + C.map((c, i) => '<button class="row" data-cb="' + i + '"><div class="av">' + ic('layers') + '</div><div class="m"><div class="t">' + esc(c.name) + '</div><div class="s">' +
+      esc(c.parts.map(x => x.qty + ' ' + x.product).join(' + ')) + ' · cost ' + rs(c.unitCost, 2) + ' · ' + c.skus + ' SKU' + (c.skus === 1 ? '' : 's') + '</div></div><div class="r ' + cls(c.perOrder) + '">' +
+      (c.perOrder === null ? '<span class="mut">—</span>' : rs(c.perOrder, 2)) + '<small>profit / set · ' + c.orders + ' orders</small></div></button>').join('') + '</div>'
+      : '<div class="empty">A combo is one listing that uses several pieces — e.g. 1 White + 1 Bhungli. Create it, then map its SKUs to it.</div>') + '</div>';
+  $('s-stock').innerHTML = h;
+  $('prAdd').onclick = () => openNameForm('addProduct', 'Product', 'Note');
+  $('cbAdd').onclick = () => openCombo();
+  $('s-stock').querySelectorAll('[data-ren]').forEach(b => b.onclick = () => openProduct(P[+b.dataset.ren]));
+  $('s-stock').querySelectorAll('[data-cb]').forEach(b => b.onclick = () => openCombo(C[+b.dataset.cb]));
+}
+function openProduct(p) {
+  openSheet('Edit product', p.name, '<label class="fl">Name</label><input class="field" id="epN" value="' + esc(p.name) + '">' +
+    '<label class="fl" style="margin-top:14px">Note</label><input class="field" id="epNote" value="' + esc(p.note || '') + '">' +
+    '<div class="two"><div><label class="fl" style="margin-top:14px">Base rate ₹ / pc</label><input class="field" id="epB" type="number" inputmode="decimal" value="' + (p.baseRate || '') + '" placeholder="What the supplier charges"></div>' +
+    (COMM ? '<div><label class="fl" style="margin-top:14px">Commission ₹ / pc</label><input class="field" id="epC" type="number" inputmode="decimal" value="' + (p.comm || '') + '"></div>' : '<div></div>') + '</div>' +
+    '<div class="note">Base rate fills new purchases by itself and values your stock. Real cost per piece now: ' + rs(p.realCostPc, 2) + '.</div><button class="btn" id="epGo">Save</button>');
+  $('epGo').onclick = () => save('renameItem', { kind: 'product', old: p.name, name: $('epN').value, note: $('epNote').value, baseRate: $('epB').value, comm: COMM ? $('epC').value : undefined },
+    'Saved', $('epGo')).then(d => { if (d) closeSheet(); });
+}
+function openCombo(c) {
+  const qty = {}; if (c) c.parts.forEach(x => qty[x.product] = x.qty);
+  if (!DATA.opts.products.length) return toastError('Add your products first');
+  openSheet(c ? 'Edit combo' : 'New combo', 'Pieces used in one order', '<label class="fl">Combo name</label><input class="field" id="cbN" value="' + esc(c ? c.name : '') + '" placeholder="e.g. White + Bhungli set">' +
+    '<div class="sec-h">Pieces in one order</div><div class="card">' + DATA.opts.products.map((p, i) => '<div class="qty"><div class="m">' + esc(p) + '</div><input class="field" type="number" inputmode="numeric" min="0" data-q="' + i + '" value="' + (qty[p] || '') + '" placeholder="0"></div>').join('') + '</div>' +
+    '<div class="note">Example: 1 White and 1 Bhungli. Every order of a SKU mapped to this combo takes these pieces out of stock.</div><button class="btn" id="cbGo">Save combo</button>' +
+    (c ? '<button class="btn sec" id="cbDel" style="color:var(--out)">Delete combo</button>' : ''));
+  $('cbGo').onclick = () => { const parts = []; $('shB').querySelectorAll('[data-q]').forEach(i => { if (+i.value > 0) parts.push({ product: DATA.opts.products[+i.dataset.q], qty: +i.value }); });
+    save('saveCombo', { old: c ? c.name : '', name: $('cbN').value, parts: parts }, 'Combo saved', $('cbGo')).then(d => { if (d) closeSheet(); }); };
+  if (c) $('cbDel').onclick = () => save('deleteCombo', { name: c.name }, 'Combo deleted', $('cbDel')).then(d => { if (d) closeSheet(); });
+}
+
+/* ================= REPORTS ================= */
+let RPER = 'month', RFROM = '', RTO = '';
+function perRange(k) {
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth(), wd = (d.getDay() + 6) % 7, f = x => x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());
+  if (k === 'week') return [f(new Date(y, m, d.getDate() - wd)), f(d)];
+  if (k === 'lweek') return [f(new Date(y, m, d.getDate() - wd - 7)), f(new Date(y, m, d.getDate() - wd - 1))];
+  if (k === 'lmonth') return [f(new Date(y, m - 1, 1)), f(new Date(y, m, 0))];
+  if (k === '3m') return [f(new Date(y, m - 2, 1)), f(d)];
+  if (k === 'custom') return [RFROM || f(new Date(y, m, 1)), RTO || f(d)];
+  return [f(new Date(y, m, 1)), f(d)];
+}
+function loadReport() {
+  const [f, t] = perRange(RPER), key = f + t + COMM + STORE;
+  if (loadReport.k === key && loadReport.p) return;
+  loadReport.k = key;
+  loadReport.p = server('getReport', { from: f, to: t, comm: COMM }).then(r => { if (loadReport.k !== key) return; REP = r; renderReport(); })
+    .catch(e => { if (!e.auth) toastError(e); }).finally(() => { loadReport.p = null; });
+}
+function renderReport() {
+  const chip = (k, t) => '<button class="chip' + (RPER === k ? ' on' : '') + '" data-r="' + k + '">' + t + '</button>';
+  const [f, t] = perRange(RPER);
+  let h = '<div class="ph"><div><h1>Reports</h1><p>' + fullDate(f) + ' – ' + fullDate(t) + '</p></div><button class="btn sm" id="rpPdf">' + ic('dl', 'width:16px;height:16px') + 'PDF</button></div>' +
+    '<div class="tools"><div class="chips">' + chip('week', 'This week') + chip('lweek', 'Last week') + chip('month', 'This month') + chip('lmonth', 'Last month') + chip('3m', '3 months') + chip('custom', 'Custom') + '</div></div>';
+  if (RPER === 'custom') h += '<div class="card" style="margin-bottom:12px"><div class="two"><div><label class="fl">From</label><input class="field" id="rpF" type="date" value="' + f + '"></div><div><label class="fl">To</label><input class="field" id="rpT" type="date" value="' + t + '"></div></div><button class="btn" id="rpGo">Show</button></div>';
+  const r = REP;
+  if (!r || r.from !== f || r.to !== t) h += '<div class="card empty">Loading report…</div>';
+  else {
+    const k = r.k, pk = esc(r.packerName);
+    h += '<div class="kpis">' + kpi('pf', 'box', 'Orders', k.live, k.pcs + ' pcs · ' + k.cancelled + ' cancelled') + kpi('in', 'in', 'Meesho amount', rs(k.received + k.upcoming), rs(k.upcoming) + ' still to come') +
+      kpi('pf', 'chart', 'Net profit', '<span class="' + cls(k.profit) + '">' + rs(k.profit) + '</span>', 'after ' + rs(k.expenses) + ' expenses') + kpi('out', 'ret', 'Returns', k.returns, rs(k.loss) + ' extra loss') + '</div>';
+    if (COMM) h += '<div class="card" style="margin-bottom:12px"><div class="mini"><div><span>Your commission</span><b class="pos">' + rs(k.myCommission) + '</b></div><div><span>' + pk + ' sold</span><b>' + k.packerPcs + ' pcs</b></div></div></div>';
+    const line = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';
+    h += '<div class="grid2"><div>' +
+      '<div class="card"><div class="ch"><h3>' + (r.weekly ? 'Week by week' : 'Month by month') + '</h3></div><div class="scroll-x"><table class="rt"><thead><tr><th>' + (r.weekly ? 'Week' : 'Month') + '</th><th>Orders</th><th>Meesho</th><th>Profit</th><th>Net</th></tr></thead><tbody>' +
+      r.buckets.map(b => '<tr><td>' + esc(b.label) + '</td><td>' + b.orders + '</td><td>' + rs(b.amount) + '</td><td class="' + cls(b.profit) + '">' + rs(b.profit) + '</td><td class="' + cls(b.net) + '"><b>' + rs(b.net) + '</b></td></tr>').join('') + '</tbody></table></div></div>' +
+      '<div class="card"><div class="ch"><h3>Top SKUs</h3></div>' + (r.skus.length ? '<div class="scroll-x"><table class="rt"><thead><tr><th>SKU</th><th>Orders</th><th>Returns</th><th>Profit</th></tr></thead><tbody>' +
+      r.skus.map(s => '<tr><td><b>' + esc(s.sku) + '</b><div class="mut" style="font-size:11.5px">' + esc(s.product) + '</div></td><td>' + s.orders + '</td><td>' + s.returns + '</td><td class="' + cls(s.profit) + '">' + rs(s.profit) + '</td></tr>').join('') +
+      '</tbody></table></div>' : '<div class="empty">No orders in this period.</div>') + '</div></div><div>' +
+      '<div class="card"><div class="ch"><h3>Summary</h3></div><table class="rt"><tbody>' + line('Completed (Meesho paid)', k.completed) + line('Pending payment', k.pending) + line('Delivered', k.delivered) +
+      line('Received from Meesho', rs(k.received)) + line('Still to come', rs(k.upcoming)) + line('Product cost', rs(k.cost)) + line('Profit on orders', rs(k.orderProfit)) +
+      line('Ads / other Meesho', rs(k.extra)) + line('Expenses', rs(k.expenses)) + line('Extra loss', rs(k.loss)) + '<tr class="tot"><td>Net profit</td><td class="' + cls(k.profit) + '">' + rs(k.profit) + '</td></tr>' +
+      line(pk + ' sold', k.packerPcs + ' pcs · ' + rs(k.packerSold)) + line('Paid by ' + pk, rs(k.packerPaid)) + line('Bought', rs(k.purchases)) + line('Paid to suppliers', rs(k.paidSup)) + '</tbody></table></div>' +
+      (r.cats.length ? '<div class="card"><div class="ch"><h3>Expenses</h3></div><table class="rt"><tbody>' + r.cats.map(c => line(esc(c.cat), rs(c.amount))).join('') + '</tbody></table></div>' : '') +
+      '<div class="card"><div class="ch"><h3>Order lists</h3></div><div class="rows">' +
+      [['done', 'Completed', r.completed], ['pend', 'Pending', r.pending], ['canc', 'Cancelled / returned', r.cancelled]].map(x => '<button class="row" data-rl="' + x[0] + '"><div class="av">' + ic('list') + '</div><div class="m"><div class="t">' + x[1] +
+        '</div><div class="s">' + rs(x[2].reduce((a, o) => a + o.amount, 0)) + '</div></div><div class="r">' + x[2].length + '<small>orders</small></div></button>').join('') + '</div></div></div></div>';
+  }
+  $('s-report').innerHTML = h;
+  $('s-report').querySelectorAll('[data-r]').forEach(b => b.onclick = () => { RPER = b.dataset.r; renderReport(); if (RPER !== 'custom') loadReport(); });
+  if ($('rpGo')) $('rpGo').onclick = () => { RFROM = $('rpF').value; RTO = $('rpT').value; renderReport(); loadReport(); };
+  $('rpPdf').onclick = () => { const b = $('rpPdf'), [f2, t2] = perRange(RPER); b.disabled = true;
+    server('reportPdf', { from: f2, to: t2, comm: COMM }).then(x => { const bin = atob(x.b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return saveBlob(new Blob([u], { type: 'application/pdf' }), x.name); }).catch(e => { if (!e.auth) toastError(e); }).finally(() => { b.disabled = false; }); };
+  $('s-report').querySelectorAll('[data-rl]').forEach(b => b.onclick = () => {
+    const L = { done: ['Completed', r.completed], pend: ['Pending', r.pending], canc: ['Cancelled / returned', r.cancelled] }[b.dataset.rl];
+    openSheet(L[0] + ' orders', L[1].length + ' orders · ' + fullDate(r.from) + ' – ' + fullDate(r.to), L[1].length ? '<div class="card"><div class="rows">' + L[1].slice(0, 500).map(o =>
+      '<div class="row"><div class="m"><div class="t">' + esc(o.product) + ' × ' + o.qty + '</div><div class="s">' + shortDate(o.date) + ' · ' + esc(o.sub) + ' · ' + esc(o.reason || o.status) + '</div></div><div class="r">' + rs(o.amount) +
+      '<small class="' + cls(o.profit) + '">' + (o.profit === null ? '—' : rs(o.profit)) + '</small></div></div>').join('') + '</div></div>' : '<div class="card empty">None.</div>');
+  });
+}
+
+/* ================= MORE (phone) ================= */
+function renderMore() {
+  const tile = (id, icn, t, s, extra) => '<button class="tile" id="' + id + '"><div class="av">' + ic(icn) + '</div><div class="m"><div class="t">' + t + '</div><div class="s">' + s + '</div></div>' + (extra || '') + '</button>';
+  $('s-more').innerHTML = '<div class="ph"><div><h1>More</h1></div></div><div class="tiles">' +
+    tile('mSw', 'sw', 'Meesho accounts', DATA.stores.length + ' account' + (DATA.stores.length > 1 ? 's' : '') + ' · switch or add') +
+    tile('mScan', 'scan', 'Scan parcel', 'Cancelled / returned parcel → reason, stock, loss') +
+    tile('mLab', 'file', 'Labels PDF', 'Cut off the invoice · save orders with AWB') +
+    tile('mUp', 'up', 'Upload Meesho file', 'Into ' + esc(curStore() ? curStore().name : 'this account')) +
+    tile('mRep', 'chart', 'Reports', 'Weekly / monthly · top SKUs · PDF') +
+    tile('mSup', 'users', 'Suppliers', DATA.suppliers.length + ' · ' + rs(DATA.summary.due) + ' to pay') +
+    tile('mSku', 'link', 'Map SKUs', DATA.skus.length ? DATA.skus.length + ' new SKU' + (DATA.skus.length > 1 ? 's' : '') + ' to map' : 'All SKUs mapped', DATA.skus.length ? '<span class="cnt">' + DATA.skus.length + '</span>' : '') +
+    tile('mCb', 'layers', 'Combos', DATA.combos.length + ' combo' + (DATA.combos.length === 1 ? '' : 's') + ' · e.g. 1 White + 1 Bhungli') +
+    tile('mRec', 'list', 'Recent entries', 'Purchases, payments, expenses, packer') +
+    tile('mAddP', 'box', 'Add product', 'One product can have many SKUs') +
+    tile('mSet', 'gear', 'Settings', esc(DATA.user.name) + ' · password, accounts, sign out') + '</div>';
+  $('mSw').onclick = openAccounts; $('mUp').onclick = () => $('filePick').click(); $('mSku').onclick = openSkus; $('mRec').onclick = openRecent;
+  $('mScan').onclick = openScan; $('mLab').onclick = openLabels; $('mRep').onclick = () => go('report'); $('mSup').onclick = () => go('sup'); $('mCb').onclick = () => go('stock');
+  $('mAddP').onclick = () => openNameForm('addProduct', 'Product', 'Note');
+  $('mSet').onclick = openSettings;
+}
+
+/* ================= SETTINGS ================= */
+function openSettings() {
+  const u = DATA.user;
+  const stores = DATA.stores.map(s => '<div class="row"><div class="av">' + esc(initials(s.name)) + '</div><div class="m"><div class="t">' + esc(s.name) + '</div><div class="s">' + s.summary.orders +
+    ' orders · since ' + fullDate(s.created) + '</div></div><div class="r" style="font-weight:600"><button class="linkbtn" data-rs="' + esc(s.id) + '">Rename</button>' +
+    (DATA.stores.length > 1 ? '<br><button class="linkbtn" style="color:var(--out)" data-ds="' + esc(s.id) + '">Delete</button>' : '') + '</div></div>').join('');
+  openSheet('Settings', '@' + u.username,
+    '<div class="sec-h" style="margin-top:0">Profile</div><div class="card"><label class="fl">Your name</label><div style="display:flex;gap:8px"><input class="field" id="stName" value="' + esc(u.name) + '"><button class="btn sm" id="stNameGo">Save</button></div>' +
+    '<div class="kv" style="margin-top:12px"><span>Username</span><b>@' + esc(u.username) + '</b></div></div>' +
+    '<div class="sec-h">Meesho accounts</div><div class="card"><div class="rows">' + stores + '</div><button class="btn sec" id="stAdd">' + ic('plus', 'width:16px;height:16px') + 'Add Meesho account</button>' +
+    '<button class="btn sec" id="stDemo">' + ic('layers', 'width:16px;height:16px') + 'Add “Demo Store” with sample data</button><div class="note" style="margin-bottom:0">The demo is a separate account — your real data is not touched. Delete it here when done.</div></div>' +
+    '<div class="sec-h">Packer</div><div class="card"><label class="fl">Who keeps the stock and ships (this account)</label><div style="display:flex;gap:8px"><input class="field" id="stPk" value="' + esc(DATA.opts.packer) + '"><button class="btn sm" id="stPkGo">Save</button></div></div>' +
+    '<div class="sec-h">Display</div><div class="card"><button class="swrow" id="stComm"><div class="m"><div style="font-weight:700">Special view</div>' +
+    (COMM ? '<div class="mut" style="font-size:12px;margin-top:2px">On · prices include your commission. Supplier dues stay at base rate.</div>' : '') + '</div><span class="sw' + (COMM ? ' on' : '') + '"></span></button></div>' +
+    '<div class="sec-h">Change password</div><div class="card"><label class="fl">Current password</label><input class="field" id="cpOld" type="password" autocomplete="current-password">' +
+    '<label class="fl" style="margin-top:14px">New password (8+ characters)</label><input class="field" id="cpNew" type="password" autocomplete="new-password">' +
+    '<div class="note">Changing your password signs you out on every other device.</div><button class="btn" id="cpGo">Change password</button></div>' +
+    '<button class="btn sec" id="stOut">' + ic('out2', 'width:17px;height:17px') + 'Sign out</button>' +
+    '<div class="sec-h" style="color:var(--out)">Danger zone</div><div class="card danger-zone"><div style="font-weight:700">Delete my account</div>' +
+    '<div class="note">Removes your login, all ' + DATA.stores.length + ' Meesho account' + (DATA.stores.length > 1 ? 's' : '') + ' and every order, payment, purchase and supplier you saved. This cannot be undone.</div>' +
+    '<label class="fl" style="margin-top:12px">Password</label><input class="field" id="daPass" type="password" autocomplete="current-password">' +
+    '<label class="fl" style="margin-top:14px">Type DELETE to confirm</label><input class="field" id="daConf" autocapitalize="characters" autocomplete="off">' +
+    '<button class="btn red" id="daGo">Delete my account and data</button></div>');
+  $('stNameGo').onclick = () => save('updateProfile', { name: $('stName').value }, 'Name saved', $('stNameGo'));
+  $('stPkGo').onclick = () => save('setPacker', { name: $('stPk').value }, 'Saved', $('stPkGo'));
+  $('stComm').onclick = () => { COMM = !COMM; store('comm', COMM); ALLORD = null; REP = null; applyView(); renderAll(); if (TAB === 'report') loadReport(); openSettings(); toast(COMM ? 'Special view on' : 'Special view off'); };
+  $('stAdd').onclick = openAccounts;
+  $('stDemo').onclick = () => save('addDemo', {}, 'Demo Store added — explore!', $('stDemo')).then(d => { if (d) { closeSheet(); go('home'); } });
+  $('cpGo').onclick = () => save('changePassword', { old: $('cpOld').value, password: $('cpNew').value }, 'Password changed', $('cpGo')).then(d => { if (d) { $('cpOld').value = ''; $('cpNew').value = ''; } });
+  $('stOut').onclick = () => signOut();
+  $('shB').querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { const s = DATA.stores.filter(x => x.id === b.dataset.rs)[0];
+    openSheet('Rename account', s.name, '<label class="fl">Account name</label><input class="field" id="raName" value="' + esc(s.name) + '"><button class="btn" id="raGo">Save</button>');
+    $('raGo').onclick = () => save('renameStore', { id: s.id, name: $('raName').value }, 'Account renamed', $('raGo')).then(d => { if (d) openSettings(); }); });
+  $('shB').querySelectorAll('[data-ds]').forEach(b => b.onclick = () => { const s = DATA.stores.filter(x => x.id === b.dataset.ds)[0];
+    openSheet('Delete “' + s.name + '”?', 'Meesho account', '<div class="note" style="margin-top:0">All orders, payments, purchases, suppliers, products and returns of <b>' + esc(s.name) +
+      '</b> will be deleted. Your other accounts stay. This cannot be undone.</div><label class="fl" style="margin-top:12px">Your password</label><input class="field" id="dsPass" type="password" autocomplete="current-password">' +
+      '<button class="btn red" id="dsGo">Delete this account</button><button class="btn sec" id="dsNo">Cancel</button>');
+    $('dsNo').onclick = openSettings;
+    $('dsGo').onclick = () => save('deleteStore', { id: s.id, password: $('dsPass').value }, 'Account deleted', $('dsGo')).then(d => { if (d) openSettings(); }); });
+  $('daGo').onclick = () => {
+    const b = $('daGo'); b.disabled = true; b.textContent = 'Deleting…';
+    server('deleteAccount', { password: $('daPass').value, confirm: $('daConf').value.trim().toUpperCase() })
+      .then(() => { signOut(true); toast('Your account and data were deleted'); })
+      .catch(e => { if (!e.auth) toastError(e); }).finally(() => { if (document.body.contains(b)) { b.disabled = false; b.textContent = 'Delete my account and data'; } });
+  };
+}
+$('sSet').onclick = () => openSettings();
+
+/* ================= NEW ENTRY ================= */
+let ADDMODE = 'purchase', GOESTO = null, PRESUP = '';
+function openAdd(mode) {
+  if (mode) ADDMODE = mode;
+  const o = DATA.opts, seg = (k, t) => '<button data-m="' + k + '" class="' + (ADDMODE === k ? 'on' : '') + '">' + t + '</button>';
+  const opt = (list, ph, sel) => '<option value="">' + ph + '</option>' + list.map(x => '<option' + (x === sel ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+  if (GOESTO === null) GOESTO = DATA.summary.usesPacker ? 'Packer' : 'Me';
+  const sup1 = PRESUP || (o.suppliers.length === 1 ? o.suppliers[0] : ''); PRESUP = '';
+  let h = '<div class="seg">' + seg('purchase', 'Purchase') + seg('ret', 'Return') + seg('pay', 'Payment') + seg('exp', 'Expense') + '</div>';
+  if (ADDMODE === 'purchase' || ADDMODE === 'ret') {
+    const ret = ADDMODE === 'ret';
+    if (!o.products.length || !o.suppliers.length) h += '<div class="alert pk" style="cursor:default"><span class="ai">' + ic('alert') + '</span>Add ' + [!o.suppliers.length && 'a supplier', !o.products.length && 'a product'].filter(Boolean).join(' and ') + ' first.</div>';
+    if (ret) h += '<div class="note" style="margin-top:0">Stock you send back to the supplier. It lowers your stock and what you owe them.</div>';
+    h += '<label class="fl">Supplier</label><select class="field" id="aSup">' + opt(o.suppliers, 'Pick supplier', sup1) + '</select>' +
+      '<label class="fl" style="margin-top:14px">Product</label><select class="field" id="aProd">' + opt(o.products, 'Pick product') + '</select><div class="note" id="aPInfo"></div>' +
+      '<div class="two"><div><label class="fl" style="margin-top:14px">Qty (pcs)</label><input class="field" id="aQty" type="number" inputmode="numeric"></div>' +
+      '<div><label class="fl" style="margin-top:14px">Rate per pc ₹</label><input class="field" id="aRate" type="number" inputmode="decimal"></div></div>' +
+      (ret ? '' : '<div class="two"><div><label class="fl" style="margin-top:14px">Extra cost ₹</label><input class="field" id="aExtra" type="number" inputmode="decimal" placeholder="Transport etc."></div>' +
+      '<div><label class="fl" style="margin-top:14px">Date</label><input class="field" id="aDate" type="date" value="' + today() + '"></div></div>' +
+      '<label class="fl" style="margin-top:14px">Goes to</label><div class="seg" style="margin-bottom:0" id="aGoes"><button data-g="Packer" class="' + (GOESTO === 'Packer' ? 'on' : '') + '">Straight to ' + esc(o.packer) + '</button><button data-g="Me" class="' + (GOESTO === 'Me' ? 'on' : '') + '">Me</button></div>') +
+      (ret ? '<label class="fl" style="margin-top:14px">Date</label><input class="field" id="aDate" type="date" value="' + today() + '">' : '') +
+      '<label class="fl" style="margin-top:14px">Note</label><input class="field" id="aNote" placeholder="Optional">' +
+      '<div class="sum">' + (ret ? 'Lowers what you owe by' : 'Total') + '<b id="aTotal">₹0</b></div><button class="btn" id="aGo">' + (ret ? 'Save return' : 'Save purchase') + '</button>';
+  } else if (ADDMODE === 'pay') {
+    h += '<label class="fl">Supplier</label><select class="field" id="aSup">' + opt(o.suppliers, 'Pick supplier', sup1) + '</select><div id="aDue" class="note"></div>' +
+      '<div class="two"><div><label class="fl" style="margin-top:14px">Amount ₹</label><input class="field" id="aAmt" type="number" inputmode="decimal"></div>' +
+      '<div><label class="fl" style="margin-top:14px">Mode</label><select class="field" id="aMode">' + o.modes.map(m => '<option>' + esc(m) + '</option>').join('') + '</select></div></div>' +
+      '<label class="fl" style="margin-top:14px">Date</label><input class="field" id="aDate" type="date" value="' + today() + '">' +
+      '<label class="fl" style="margin-top:14px">Note</label><input class="field" id="aNote" placeholder="Optional"><button class="btn" id="aGo">Save payment</button>' +
+      '<div class="note">Money from ' + esc(o.packer) + '? Use ' + esc(o.packer) + ' → “' + esc(o.packer) + ' paid you”.</div>';
+  } else {
+    h += '<label class="fl">Category</label><select class="field" id="aCat">' + opt(o.expense, 'Pick category') + '</select>' +
+      '<div class="two"><div><label class="fl" style="margin-top:14px">Amount ₹</label><input class="field" id="aAmt" type="number" inputmode="decimal"></div>' +
+      '<div><label class="fl" style="margin-top:14px">Date</label><input class="field" id="aDate" type="date" value="' + today() + '"></div></div>' +
+      '<label class="fl" style="margin-top:14px">Note</label><input class="field" id="aNote" placeholder="e.g. 10 tape rolls, xerox of labels"><button class="btn" id="aGo">Save expense</button>' +
+      '<div class="note">Expenses (tape, xerox, packaging…) come straight off your profit.</div>';
+  }
+  openSheet('New entry', 'For ' + (curStore() ? curStore().name : 'this account'), h);
+  $('shB').querySelectorAll('.seg button[data-m]').forEach(b => b.onclick = () => openAdd(b.dataset.m));
+  const g = $('aGo'), done = d => { if (d) openAdd(); };
+  if (ADDMODE === 'purchase' || ADDMODE === 'ret') {
+    const ret = ADDMODE === 'ret';
+    const upd = () => $('aTotal').textContent = rs((+$('aQty').value || 0) * (+$('aRate').value || 0) + (ret ? 0 : (+$('aExtra').value || 0)), 2);
+    ['aQty', 'aRate'].concat(ret ? [] : ['aExtra']).forEach(id => $(id).oninput = upd);
+    $('aProd').onchange = () => { const p = prodOf($('aProd').value);
+      if (p) { $('aRate').value = p.baseRate || p.realCostPc || ''; $('aPInfo').innerHTML = 'In stock: <b>' + p.stock + '</b> pcs' + (DATA.summary.usesPacker ? ' (' + p.withMe + ' with you, ' + p.atPacker + ' at ' + esc(o.packer) + ')' : ''); }
+      else $('aPInfo').innerHTML = ''; upd(); };
+    if (!ret) $('aGoes').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { GOESTO = b.dataset.g; $('aGoes').querySelectorAll('[data-g]').forEach(x => x.classList.toggle('on', x === b)); });
+    g.onclick = () => save('addPurchase', { supplier: $('aSup').value, product: $('aProd').value, qty: $('aQty').value, rate: $('aRate').value, isReturn: ret,
+      extra: ret ? '' : $('aExtra').value, date: $('aDate').value, note: $('aNote').value, goesTo: GOESTO }, ret ? 'Return saved' : 'Purchase saved', g).then(done);
+  } else if (ADDMODE === 'pay') {
+    const sh = () => { const s = DATA.suppliers.filter(x => x.name === $('aSup').value)[0];
+      $('aDue').innerHTML = s ? 'Balance ' + rs(s.due) + ' · <span class="wrn">' + rs(s.payNow) + ' due now</span>' : '';
+      if (s && !$('aAmt').value && s.payNow > 0) $('aAmt').value = Math.round(s.payNow * 100) / 100; };
+    $('aSup').onchange = sh; sh();
+    g.onclick = () => save('addSupplierPay', { supplier: $('aSup').value, amount: $('aAmt').value, mode: $('aMode').value, date: $('aDate').value, note: $('aNote').value }, 'Payment saved', g).then(done);
+  } else {
+    g.onclick = () => save('addExpense', { category: $('aCat').value, amount: $('aAmt').value, date: $('aDate').value, note: $('aNote').value }, 'Expense saved', g).then(done);
+  }
+}
+$('fab').onclick = () => openAdd(); $('sNew').onclick = () => openAdd();
+
+function openNameForm(fn, what, noteLabel) {
+  const prod = fn === 'addProduct';
+  openSheet('Add ' + what.toLowerCase(), 'For ' + (curStore() ? curStore().name : 'this account'), '<label class="fl">' + what + ' name</label><input class="field" id="nName" autocapitalize="words">' +
+    (prod ? '<div class="two"><div><label class="fl" style="margin-top:14px">Base rate ₹ / pc</label><input class="field" id="nRate" type="number" inputmode="decimal" placeholder="e.g. 50"></div>' +
+      (COMM ? '<div><label class="fl" style="margin-top:14px">Commission ₹ / pc</label><input class="field" id="nComm" type="number" inputmode="decimal"></div>' : '<div></div>') + '</div>' : '') +
+    '<label class="fl" style="margin-top:14px">' + noteLabel + '</label><input class="field" id="nNote" placeholder="Optional"><button class="btn" id="nGo">Save</button>');
+  setTimeout(() => $('nName') && $('nName').focus(), 300);
+  $('nGo').onclick = () => save(fn, { name: $('nName').value, note: $('nNote').value, baseRate: prod ? $('nRate').value : undefined, comm: prod && COMM ? $('nComm').value : undefined },
+    what + ' added', $('nGo')).then(d => { if (d) closeSheet(); });
+}
+function skuSelect(id, sel) {
+  const o = DATA.opts, op = x => '<option' + (x === sel ? ' selected' : '') + '>' + esc(x) + '</option>';
+  return '<select class="field" id="' + id + '"><option value="">Pick product or combo</option><optgroup label="Products">' + o.products.map(op).join('') + '</optgroup>' +
+    (o.combos.length ? '<optgroup label="Combos">' + o.combos.map(op).join('') + '</optgroup>' : '') + '</select>';
+}
+function openSkus(all) {
+  const o = DATA.opts.products, list = all === true ? DATA.skuAll.map(s => ({ sku: s[0], cur: s[1], name: s[2] })) : DATA.skus.map(s => ({ sku: s.sku, cur: '', name: s.name, orders: s.orders }));
+  let h = (!o.length ? '<div class="alert pk"><span class="ai">' + ic('alert') + '</span>Add your products first (Stock → Add product).</div>' : '') +
+    (list.length ? '<div class="note" style="margin-top:0">' + (all === true ? 'Change what a SKU is. Old orders of that SKU are counted again with the new product.' : 'Pick which product — or combo — each Meesho SKU is. Once per SKU.') + '</div>' +
+      list.map((s, i) => '<div class="card"><div style="font-weight:700">' + esc(s.sku) + '</div><div class="note" style="margin:4px 0 12px">' + esc(String(s.name || '').slice(0, 120)) +
+        (s.orders ? ' · ' + s.orders + ' orders' : '') + '</div><div style="display:flex;gap:8px">' + skuSelect('sk' + i, s.cur) + '<button class="btn sm" data-sk="' + i + '">Save</button></div></div>').join('')
+      : '<div class="card empty">All SKUs are mapped.</div>') +
+    (all === true ? '' : '<button class="btn sec" id="skAll">' + ic('link', 'width:16px;height:16px') + 'Change an already mapped SKU</button>');
+  openSheet('Map SKUs', all === true ? DATA.skuAll.length + ' SKUs' : DATA.skus.length + ' to map · ' + (curStore() ? curStore().name : ''), h);
+  $('shB').querySelectorAll('[data-sk]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.sk, p = $('sk' + i).value;
+    if (!p) return toastError('Pick a product or combo');
+    save('mapSku', { sku: list[i].sku, product: p }, 'SKU mapped', b).then(d => { if (d) openSkus(all); });
+  });
+  if ($('skAll')) $('skAll').onclick = () => openSkus(true);
+}
+function openRecent() {
+  openSheet('Recent entries', 'Tap Delete, then Confirm, to remove a mistake',
+    DATA.recent.length ? '<div class="card"><div class="rows">' + DATA.recent.map(entryRow).join('') + '</div></div>' : '<div class="card empty">No entries yet.</div>');
+  bindDeletes(openRecent);
+}
+$('sSku').onclick = () => openSkus(); $('sRec').onclick = () => openRecent();
+
+/* ================= UPLOAD ================= */
+$('upBtn').onclick = $('sUp').onclick = () => $('filePick').click();
+$('filePick').onchange = () => { const f = [...$('filePick').files]; $('filePick').value = ''; if (f.length) upload(f); };
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load the file reader. Check internet.')); document.head.appendChild(s); }); }
+async function libs() {
+  if (!window.XLSX) await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+  if (!window.JSZip) await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+}
+const fmtDT = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+function sheetRows(ws) {
+  if (!ws || !ws['!ref']) return [];
+  const R = XLSX.utils.decode_range(ws['!ref']), out = [];
+  for (let r = R.s.r; r <= R.e.r; r++) { const row = [];
+    for (let c = R.s.c; c <= R.e.c; c++) { const cell = ws[XLSX.utils.encode_cell({ r, c })]; let v = '';
+      if (cell) { if (cell.t === 'd' && cell.v instanceof Date) v = fmtDT(cell.v);
+        else if (cell.t === 'n' && Math.abs(cell.v) >= 1e15) v = cell.w || String(cell.v);
+        else if (cell.t === 'n') v = String(cell.v); else v = cell.v == null ? '' : String(cell.v); }
+      row.push(v); }
+    out.push(row); }
+  return out;
+}
+function parseBook(name, data, isCsv) {
+  const wb = isCsv ? XLSX.read(data, { type: 'string', raw: true }) : XLSX.read(data, { type: 'array', cellDates: true });
+  return { name, sheets: wb.SheetNames.map(n => ({ name: n, rows: sheetRows(wb.Sheets[n]) })) };
+}
+async function toBooks(file) {
+  const low = file.name.toLowerCase();
+  if (low.endsWith('.zip')) {
+    const zip = await JSZip.loadAsync(await file.arrayBuffer()), books = [];
+    for (const n of Object.keys(zip.files)) { const f = zip.files[n], l = n.toLowerCase();
+      if (f.dir || l.startsWith('__macosx')) continue; const base = n.split('/').pop();
+      if (l.endsWith('.csv')) books.push(parseBook(base, await f.async('string'), true));
+      else if (l.endsWith('.xlsx') || l.endsWith('.xls')) books.push(parseBook(base, await f.async('uint8array'), false)); }
+    return books;
+  }
+  if (low.endsWith('.csv')) return [parseBook(file.name, await file.text(), true)];
+  return [parseBook(file.name, new Uint8Array(await file.arrayBuffer()), false)];
+}
+async function upload(files) {
+  const name = curStore() ? curStore().name : 'this account';
+  openSheet('Upload into ' + name, files.length + ' file' + (files.length > 1 ? 's' : ''), '<div class="card log" id="upLog"></div>');
+  const log = (t, c) => { const d = document.createElement('div'); d.textContent = t; if (c) d.className = c; $('upLog') && $('upLog').appendChild(d); };
+  try { await libs(); } catch (e) { return log('❌ ' + errMsg(e), 'err'); }
+  for (const f of files) {
+    log('⏳ ' + f.name + ' …');
+    try {
+      const books = await toBooks(f);
+      if (!books.length) log('⚠ No CSV or Excel file inside ' + f.name, 'err');
+      for (const b of books) {
+        b.cid = cid();
+        const r = await server('uploadFile', b);
+        (r.lines || []).forEach(t => log(t, /^❌|^⚠/.test(t.trim()) ? 'err' : (/^✔/.test(t) ? 'ok' : '')));
+        delete r.lines; setData(r);
+      }
+    } catch (e) { log('❌ ' + f.name + ': ' + (isNet(e) ? 'No internet' : errMsg(e)), 'err'); }
+  }
+  log('Done ✅', 'ok');
+}
+
+/* ================= FILE SAVE (iPhone share sheet / PC download) ================= */
+async function saveBlob(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
+  if (/iPhone|iPad|Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+const CDN = 'https://cdn.jsdelivr.net/npm/';
+async function pdfLibs() {
+  if (!window.pdfjsLib) { await loadScript(CDN + 'pdfjs-dist@3.11.174/build/pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + 'pdfjs-dist@3.11.174/build/pdf.worker.min.js'; }
+  if (!window.PDFLib) await loadScript(CDN + 'pdf-lib@1.17.1/dist/pdf-lib.min.js');
+}
+async function qrLib() { if (!window.Html5Qrcode) await loadScript(CDN + 'html5-qrcode@2.3.8/html5-qrcode.min.js'); }
+
+/* ================= LABELS PDF ================= */
+let LAB = null, LMODE = load('lmode', 'label');
+function openLabels() {
+  if (LAB) return showLabels();
+  openSheet('Labels PDF', 'Cut off the invoice · save orders', '<div class="card"><div style="font-weight:700">Pick the Meesho labels PDF</div>' +
+    '<div class="note">Meesho Supplier Panel → Orders → Ready to ship → download labels. The PDF is read here on your phone / PC — nothing is sent to Meesho.</div>' +
+    '<button class="btn" id="lbPick">' + ic('file', 'width:17px;height:17px') + 'Choose PDF</button></div>');
+  $('lbPick').onclick = () => $('pdfPick').click();
+}
+$('pdfPick').onchange = async () => {
+  const f = $('pdfPick').files[0]; $('pdfPick').value = ''; if (!f) return;
+  openSheet('Labels PDF', f.name, '<div class="card empty">Reading labels…</div>');
+  try { await pdfLibs(); const bytes = new Uint8Array(await f.arrayBuffer()); LAB = { name: f.name, bytes: bytes, pages: await readLabelPdf(bytes) }; showLabels(); }
+  catch (e) { LAB = null; openSheet('Labels PDF', f.name, '<div class="card log err">❌ ' + esc(errMsg(e)) + '</div>'); }
+};
+function showLabels() {
+  const P = LAB.pages, ok = P.filter(p => p.ok), other = P.length - P.filter(p => p.crop).length;
+  const map = {}; (DATA.skuAll || []).forEach(s => map[s[0]] = s[1]);
+  const combo = {}; DATA.combos.forEach(c => combo[c.name] = c.parts);
+  const bySku = {}, pieces = {}; let unknown = 0;
+  ok.forEach(p => p.items.forEach(i => { bySku[i.sku] = (bySku[i.sku] || 0) + i.qty; const t = map[i.sku];
+    if (!t) { unknown += i.qty; return; } (combo[t] || [{ product: t, qty: 1 }]).forEach(c => pieces[c.product] = (pieces[c.product] || 0) + c.qty * i.qty); }));
+  const seg = (k, t) => '<button data-l="' + k + '" class="' + (LMODE === k ? 'on' : '') + '">' + t + '</button>';
+  const h = '<div class="mini" style="margin-bottom:12px"><div><span>Pages</span><b>' + P.length + '</b></div><div><span>Orders read</span><b>' + ok.length + '</b></div></div>' +
+    (other ? '<div class="alert" style="cursor:default"><span class="ai">' + ic('alert') + '</span>' + other + ' page' + (other > 1 ? 's are' : ' is') + ' not a Meesho label — kept as is</div>' : '') +
+    '<div class="card"><div class="ch"><h3>Pieces to pack</h3></div><div class="rows">' +
+    Object.keys(pieces).map(n => '<div class="row"><div class="av">' + ic('box') + '</div><div class="m"><div class="t">' + esc(n) + '</div></div><div class="r">' + pieces[n] + '<small>pcs</small></div></div>').join('') +
+    (unknown ? '<div class="row"><div class="av">' + ic('link') + '</div><div class="m"><div class="t">New SKUs (not mapped yet)</div></div><div class="r wrn">' + unknown + '<small>pcs</small></div></div>' : '') + '</div></div>' +
+    '<div class="sec-h">Print layout</div><div class="seg">' + seg('label', 'Label only') + seg('4x6', '4×6 thermal') + seg('a4', '2 per A4') + '</div>' +
+    '<button class="btn" id="lbDl">' + ic('dl', 'width:17px;height:17px') + 'Download labels (invoice removed)</button>' +
+    '<button class="btn sec" id="lbSave">' + ic('up', 'width:17px;height:17px') + 'Save ' + ok.length + ' orders to ' + esc(curStore().name) + '</button>' +
+    '<button class="btn sec" id="lbNew">' + ic('file', 'width:17px;height:17px') + 'Choose another PDF</button>' +
+    '<div class="note">Saving adds order no, AWB, SKU, qty, price and state, so the scanner finds these parcels later. Keep uploading Meesho Orders / Payment files for status and money.</div>' +
+    '<div class="sec-h">By SKU</div><div class="card"><div class="rows">' + Object.keys(bySku).map(s => '<div class="row"><div class="m"><div class="t">' + esc(s) + '</div><div class="s">' + esc(map[s] || 'not mapped') + '</div></div><div class="r">' + bySku[s] + '</div></div>').join('') + '</div></div>' +
+    '<div class="sec-h">Orders</div><div class="card lbl-list"><div class="rows">' + ok.map(p => '<div class="row"><div class="m"><div class="t">' + esc(p.sku) + ' × ' + p.qty + '</div><div class="s">' + esc(p.sub) +
+      (p.awb ? ' · ' + esc(p.awb) : '') + ' · ' + esc(p.state || '') + '</div></div><div class="r">' + (p.price ? rs(+p.price, 2) : '') + '<small>' + esc(p.payment) + '</small></div></div>').join('') + '</div></div>';
+  openSheet('Labels PDF', LAB.name, h);
+  $('shB').querySelectorAll('[data-l]').forEach(b => b.onclick = () => { LMODE = b.dataset.l; store('lmode', LMODE); $('shB').querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b)); });
+  $('lbNew').onclick = () => { LAB = null; $('pdfPick').click(); };
+  $('lbDl').onclick = async () => { const b = $('lbDl'); b.disabled = true;
+    try { const out = await cropLabels(LAB.bytes, LAB.pages, LMODE); await saveBlob(new Blob([out], { type: 'application/pdf' }), LAB.name.replace(/\.pdf$/i, '') + '_labels.pdf'); }
+    catch (e) { toastError(e); } finally { b.disabled = false; } };
+  $('lbSave').onclick = () => {
+    const labels = []; ok.forEach(p => p.items.forEach(i => labels.push({ sub: i.sub, awb: p.awb, date: p.date, sku: i.sku, qty: i.qty, size: i.size, color: i.color,
+      price: p.items.length > 1 ? '' : p.price, state: p.state, payment: p.payment, courier: p.courier })));
+    const lines = [];
+    save('uploadLabels', { labels: labels }, null, $('lbSave')).then(d => { if (d) toast('Orders saved from labels'); });
+  };
+}
+/* ===== Meesho label PDF: read order details + cut off the invoice ===== */
+async function readLabelPdf(bytes) {
+  const doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise, pages = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 1 }), tc = await pg.getTextContent();
+    const vb = pg.view;   // [x0, y0, x1, y1] in PDF units
+    const items = tc.items.filter(t => t.str && t.str.trim()).map(t => ({ s: t.str.trim(), x: t.transform[4], y: t.transform[5], w: t.width, h: t.height || Math.abs(t.transform[3]) || 8 }));
+    pages.push(parseLabel(items, vb));
+  }
+  return pages;
+}
+function parseLabel(items, vb) {
+  const [X0, Y0, X1, Y1] = vb, W = X1 - X0;
+  // lines: same baseline (±2.5pt), top to bottom, left to right
+  const lines = [];
+  items.slice().sort((a, b) => b.y - a.y || a.x - b.x).forEach(it => {
+    const l = lines.find(l => Math.abs(l.y - it.y) < 2.5);
+    if (l) l.items.push(it); else lines.push({ y: it.y, items: [it] });
+  });
+  lines.forEach(l => { l.items.sort((a, b) => a.x - b.x); l.text = l.items.map(i => i.s).join(' '); });
+  const find = re => items.find(i => re.test(i.s));
+  const all = lines.map(l => l.text).join('\n');
+  const tax = find(/TAX\s*INVOICE/i), cust = find(/^Customer Address/i), prodH = find(/^Product Details/i);
+  const out = { ok: false, sub: '', subs: [], awb: '', sku: '', qty: 1, size: '', color: '', items: [], price: '', date: '', state: '', payment: '', courier: '' };
+  // product table: header line with SKU … Order No., rows below it until TAX INVOICE
+  const hIdx = lines.findIndex(l => /\bSKU\b/.test(l.text) && /Order\s*No/i.test(l.text));
+  if (hIdx > -1) {
+    const H = lines[hIdx].items, col = re => { const it = H.find(i => re.test(i.s)); return it ? it.x : null; };
+    const cx = { sku: col(/^SKU$/), size: col(/^Size$/), qty: col(/^Qty$/), color: col(/^Colou?r$/), order: col(/^Order/) };
+    const keys = Object.keys(cx).filter(k => cx[k] !== null).sort((a, b) => cx[a] - cx[b]);
+    const colOf = x => { let k = keys[0]; keys.forEach(c => { if (x >= cx[c] - 6) k = c; }); return k; };
+    for (let i = hIdx + 1; i < lines.length; i++) {
+      const L = lines[i]; if (tax && L.y <= tax.y + 1) break; if (/TAX\s*INVOICE/i.test(L.text)) break;
+      const row = {}; L.items.forEach(it => { const k = colOf(it.x); row[k] = row[k] ? row[k] + ' ' + it.s : it.s; });
+      const sub = (row.order || '').match(/\d{8,22}_\d{1,3}/);
+      if (sub) out.items.push({ sub: sub[0], sku: (row.sku || '').trim(), size: (row.size || '').trim(), qty: parseInt(row.qty, 10) || 1, color: (row.color || '').trim() });
+      else if (out.items.length && row.sku) out.items[out.items.length - 1].sku += row.sku.trim();      // SKU wrapped to 2 lines
+    }
+  }
+  if (!out.items.length) { const m = all.match(/\d{8,22}_\d{1,3}/g); if (m) [...new Set(m)].forEach(s => out.items.push({ sub: s, sku: '', size: '', qty: 1, color: '' })); }
+  if (!out.items.length) return out;
+  out.ok = true; const f = out.items[0];
+  out.sub = f.sub; out.subs = out.items.map(i => i.sub); out.sku = f.sku; out.qty = f.qty; out.size = f.size; out.color = f.color;
+  // AWB: the code printed above the barcode (right half, above Product Details)
+  const topY = prodH ? prodH.y : (hIdx > -1 ? lines[hIdx].y : Y0);
+  const aw = items.filter(i => i.y > topY && i.x > X0 + W * 0.35 && /^[A-Z0-9]{8,30}$/.test(i.s) && /\d{6}/.test(i.s) && out.subs.indexOf(i.s) < 0)
+                  .sort((a, b) => b.s.length - a.s.length)[0];
+  if (aw) out.awb = aw.s;
+  const cm = all.match(/\b(Valmo|Delhivery|Shadowfax|Xpress\s?Bees|Ecom\s?Express|Ekart|DTDC|Blue\s?Dart|Amazon|Shiprocket|India\s?Post)\b/i);
+  if (cm) out.courier = cm[1];
+  out.payment = /prepaid/i.test(all) ? 'Prepaid' : /\bCOD\b|collect cash|payable amount/i.test(all) ? 'COD' : '';
+  const dm = all.match(/(\d{2})\.(\d{2})\.(\d{4})/); if (dm) out.date = dm[3] + '-' + dm[2] + '-' + dm[1];
+  const pm = all.match(/Rs\.?\s?[\d,]+\.\d{2}/g); if (pm) out.price = pm[pm.length - 1].replace(/^Rs\.?\s?/, '').replace(/,/g, '');
+  // state: from the customer address (left column, above "If undelivered")
+  const und = find(/If undelivered/i);
+  if (cust) { const addr = lines.filter(l => l.y < cust.y + 1 && (!und || l.y > und.y) && l.y > topY).map(l => l.items.filter(i => i.x < X0 + W * 0.45).map(i => i.s).join(' ')).join(' ');
+    const sm = addr.match(/,\s*([A-Za-z][A-Za-z .&]+?),\s*\d{6}\s*$/) || addr.match(/,\s*([A-Za-z][A-Za-z .&]+?),\s*\d{6}/); if (sm) out.state = sm[1].trim(); }
+  // crop box (PDF units): from the top of the label down to just above the TAX INVOICE bar
+  const top = cust ? Math.min(Y1, cust.y + cust.h + 10) : Y1;
+  let bottom = tax ? tax.y + tax.h + 3 : null;
+  if (bottom === null && hIdx > -1) { const last = lines.filter(l => l.y < lines[hIdx].y).slice(0, out.items.length)[out.items.length - 1]; bottom = last ? last.y - 8 : null; }
+  out.crop = bottom ? { left: X0 + 8, right: X1 - 8, bottom: Math.max(Y0, bottom), top: top } : null;
+  return out;
+}
+// mode: 'label' (one label per page) · 'a4' (2 labels per A4 page) · '4x6' (thermal 4×6 inch, turned sideways)
+async function cropLabels(bytes, pages, mode) {
+  const src = await PDFLib.PDFDocument.load(bytes), out = await PDFLib.PDFDocument.create(), sp = src.getPages();
+  const boxes = pages.map((p, i) => p.crop || (() => { const b = sp[i].getMediaBox(); return { left: b.x, bottom: b.y, right: b.x + b.width, top: b.y + b.height }; })());
+  const emb = await out.embedPages(sp, boxes);
+  if (mode === 'a4') {
+    const PW = 595.28, PH = 841.89, M = 18;
+    for (let i = 0; i < emb.length; i += 2) {
+      const pg = out.addPage([PW, PH]), half = (PH - 3 * M) / 2;
+      [emb[i], emb[i + 1]].forEach((e, j) => { if (!e) return;
+        const s = Math.min((PW - 2 * M) / e.width, half / e.height), w = e.width * s, h = e.height * s;
+        pg.drawPage(e, { x: (PW - w) / 2, y: PH - M - j * (half + M) - h, width: w, height: h }); });
+    }
+  } else if (mode === '4x6') {
+    const PW = 288, PH = 432, M = 6;
+    emb.forEach(e => { const pg = out.addPage([PW, PH]);
+      const s = Math.min((PH - 2 * M) / e.width, (PW - 2 * M) / e.height), w = e.width * s, h = e.height * s;
+      pg.drawPage(e, { x: (PW + h) / 2, y: (PH - w) / 2, width: w, height: h, rotate: PDFLib.degrees(90) }); });
+  } else emb.forEach(e => { const pg = out.addPage([e.width, e.height]); pg.drawPage(e, { x: 0, y: 0 }); });
+  return await out.save();
+}
+
+/* ================= SCAN (cancelled / returned parcel) ================= */
+let QR = null;
+function stopScan() { if (!QR) return; const q = QR; QR = null; try { q.stop().catch(() => {}).then(() => { try { q.clear(); } catch (e) {} }); } catch (e) {} }
+const qrCfg = () => ({ verbose: false, experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+  formatsToSupport: [Html5QrcodeSupportedFormats.DATA_MATRIX, Html5QrcodeSupportedFormats.QR_CODE, Html5QrcodeSupportedFormats.CODE_128] });
+async function openScan() {
+  stopScan();
+  openSheet('Scan parcel', 'Cancelled / returned parcel', '<div id="qr"></div><div class="note" id="qrMsg">Starting camera…</div>' +
+    '<label class="fl" style="margin-top:14px">Or type order no / AWB</label><div style="display:flex;gap:8px"><input class="field" id="qrIn" placeholder="3597053196… or VL0086…" autocapitalize="characters" autocomplete="off"><button class="btn sm" id="qrGo">Find</button></div>' +
+    '<button class="btn sec" id="qrPhoto">' + ic('file', 'width:17px;height:17px') + 'Scan from a photo</button><input type="file" id="qrFile" accept="image/*" hidden>' +
+    '<div id="qrBig" style="position:fixed;left:-3000px;top:0;width:1000px;height:600px;overflow:hidden"></div>');
+  $('qrGo').onclick = () => lookup($('qrIn').value); $('qrIn').onkeydown = e => { if (e.key === 'Enter') lookup($('qrIn').value); };
+  $('qrPhoto').onclick = () => $('qrFile').click();
+  $('qrFile').onchange = async () => { const f = $('qrFile').files[0]; if (!f) return; stopScan();
+    try { await qrLib(); const r = await new Html5Qrcode('qrBig', qrCfg()).scanFileV2(f, false); lookup(r.decodedText); } catch (e) { toastError('No code found in this photo. Type the order no instead.'); } };
+  try {
+    await qrLib(); if (!$('qr')) return;
+    const q = new Html5Qrcode('qr', qrCfg()); QR = q;
+    await q.start({ facingMode: 'environment' }, { fps: 12, qrbox: (w, h) => { const s = Math.floor(Math.min(w, h) * 0.72); return { width: s, height: s }; } },
+      txt => { if (QR !== q) return; stopScan(); if (navigator.vibrate) navigator.vibrate(60); lookup(txt); }, () => {});
+    if (QR !== q) { try { q.stop(); } catch (e) {} return; }
+    if ($('qrMsg')) $('qrMsg').textContent = 'Hold the square code (top right of the label) inside the box.';
+  } catch (e) { if ($('qrMsg')) $('qrMsg').textContent = 'Camera not available (' + errMsg(e) + '). Type the order no / AWB, or scan from a photo.'; }
+}
+function lookup(code) {
+  code = String(code || '').trim(); if (!code) return toastError('Scan or type an order no / AWB');
+  stopScan();
+  openSheet('Looking up…', code, '<div class="card empty">Searching your orders…</div>');
+  server('findOrder', { code: code, comm: COMM }).then(r => {
+    if (r.order) return openCheck(r.order, true);
+    openSheet('Not in your orders', code, '<div class="alert" style="cursor:default"><span class="ai">' + ic('alert') + '</span>No order with this code in ' + esc(curStore().name) + '</div>' +
+      '<div class="note">It may belong to another Meesho account, or its labels / Orders file is not uploaded yet. Tap below: the code is copied — paste it in the Meesho Supplier Panel order search. Then upload the latest Orders file or labels here and scan again.</div>' +
+      '<button class="btn" id="nfMe">Copy code & open Meesho Supplier Panel</button><button class="btn sec" id="nfAg">' + ic('scan', 'width:17px;height:17px') + 'Scan again</button>' +
+      (DATA.stores.length > 1 ? '<div class="note">Tip: switch to your other Meesho account (top left) and scan again.</div>' : ''));
+    $('nfMe').onclick = () => { try { navigator.clipboard.writeText(r.code); } catch (e) {} window.open('https://supplier.meesho.com/', '_blank', 'noopener'); };
+    $('nfAg').onclick = openScan;
+  }).catch(e => { if (!e.auth) { toastError(e); openScan(); } });
+}
+$('scanBtn').onclick = openScan; $('sScan').onclick = openScan; $('sLab').onclick = openLabels;
+
+
+/* ================= sheet ================= */
+function openSheet(title, sub, body) {
+  $('shT').innerHTML = esc(title) + (sub ? '<small>' + esc(sub) + '</small>' : '');
+  $('shB').innerHTML = body; $('shB').scrollTop = 0;
+  $('sheet').classList.add('on'); $('scrim').classList.add('on');
+}
+function closeSheet() { stopScan(); $('sheet').classList.remove('on'); $('scrim').classList.remove('on'); }
+$('shX').onclick = closeSheet; $('scrim').onclick = closeSheet;
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* ================= sign in / create account ================= */
+function hideSplash() { $('splash').classList.add('hide'); }
+function showConnect() { hideSplash(); $('connect').classList.add('on'); if (AUTH && AUTH.user && !$('lUser').value) $('lUser').value = AUTH.user.username; }
+function authMode(reg) { $('mLogin').classList.toggle('on', !reg); $('mReg').classList.toggle('on', reg); $('loginForm').hidden = reg; $('regForm').hidden = !reg; }
+$('mLogin').onclick = () => authMode(false); $('mReg').onclick = () => authMode(true);
+document.querySelectorAll('.eye').forEach(b => b.onclick = () => { const i = $(b.dataset.for), show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; });
+function siteApiUrl() {
+  return fetch('config.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw 0; return r.json(); })
+    .catch(() => { throw new Error('config.json not found next to this page'); })
+    .then(c => { const u = String(c.api || '').trim();
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)) throw new Error('Put the API link in config.json (it must end with /exec)');
+      return u; });
+}
+// fn = 'login' or 'register'. After success the real form submit runs once so the browser offers to save the password.
+function authSubmit(form, btn, label, fn, arg) {
+  btn.disabled = true; btn.textContent = 'Please wait…';
+  let url;
+  siteApiUrl()
+    .then(u => { url = u; return apiPost(url, { fn: fn, arg: arg }); })
+    .then(r => { AUTH = { url: url, token: r.token, user: r.user }; STORE = ''; return server('getData'); })
+    .then(d => {
+      form.dataset.ok = '1'; try { form.requestSubmit ? form.requestSubmit() : form.submit(); } catch (x) { form.dataset.ok = ''; }
+      setTimeout(() => { $('connect').classList.remove('on'); ['lPass', 'rPass', 'rCode'].forEach(id => $(id).value = ''); setData(d); go('home');
+        toast(fn === 'register' ? 'Welcome, ' + d.user.name + '! Upload your Meesho files to begin.' : 'Welcome back, ' + d.user.name); }, 60);
+    })
+    .catch(err => { AUTH = null; toastError(err); })
+    .finally(() => { btn.disabled = false; btn.textContent = label; });
+}
+$('loginForm').addEventListener('submit', e => {
+  const f = $('loginForm'); if (f.dataset.ok === '1') { f.dataset.ok = ''; return; }
+  e.preventDefault();
+  const username = $('lUser').value.trim(), password = $('lPass').value;
+  if (!username || !password) return toastError('Enter username and password');
+  authSubmit(f, $('lGo'), 'Sign in', 'login', { username: username, password: password });
+});
+$('regForm').addEventListener('submit', e => {
+  const f = $('regForm'); if (f.dataset.ok === '1') { f.dataset.ok = ''; return; }
+  e.preventDefault();
+  const a = { invite: $('rCode').value.trim(), name: $('rName').value.trim(), username: $('rUser').value.trim(), password: $('rPass').value, store: $('rStore').value.trim() };
+  if (!a.invite) return toastError('Enter the invite code');
+  if (!a.name) return toastError('Enter your name');
+  if (!/^[a-zA-Z0-9._]{3,30}$/.test(a.username)) return toastError('Username: 3–30 letters, numbers, dot or underscore');
+  if (a.password.length < 8) return toastError('Password must be at least 8 characters');
+  authSubmit(f, $('rGo'), 'Create account', 'register', a);
+});
+function signOut(quiet) {
+  const u = AUTH && AUTH.user && AUTH.user.username;
+  ['auth', 'data2', 'store'].forEach(k => store(k, null));
+  AUTH = null; DATA = null; RAW = null; ALLORD = null; REP = null; STORE = ''; closeSheet(); authMode(false); showConnect(); if (u) $('lUser').value = u;
+  if (!quiet) toast('Signed out');
+}
+$('refBtn').onclick = () => refresh(false).then(() => DATA && toast('Up to date'));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && AUTH && AUTH.token) refresh(true); });
+
+go('home');
+try { ['api', 'data'].forEach(k => localStorage.removeItem('mh_' + k)); } catch (e) {}   // old single-user app data
+if (DATA && AUTH && AUTH.token) { renderAll(); hideSplash(); }
+if (!AUTH || !AUTH.token) showConnect(); else refresh(!!DATA);
+</script>
+</body>
+</html>
