@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Meesho Hisaab</title>
-<meta name="theme-color" content="#0B1220">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,18 +12,20 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg:#0B1220; --panel:#0E1628; --card:#111A2E; --card2:#16213A; --line:#1E2A44; --line2:#2A3958;
-    --text:#E6ECF5; --text2:#C2CCDC; --muted:#8392AB; --dim:#5D6B85;
-    --accent:#3B82F6; --accent2:#7AAEFF; --accentSoft:rgba(59,130,246,.14);
-    --in:#22C55E; --inSoft:rgba(34,197,94,.12); --out:#EF4444; --outSoft:rgba(239,68,68,.12);
-    --warn:#F59E0B; --warnSoft:rgba(245,158,11,.12); --info:#38BDF8; --infoSoft:rgba(56,189,248,.12);
+    /* black, Tailwind "zinc" palette */
+    --bg:#000000; --panel:#09090b; --card:#0f0f12; --card2:#18181b; --line:#1f1f23; --line2:#2e2e33;
+    --text:#fafafa; --text2:#d4d4d8; --muted:#a1a1aa; --dim:#71717a;
+    --accent:#6366f1; --accent2:#a5b4fc; --accentSoft:rgba(99,102,241,.14);
+    --in:#10b981; --inSoft:rgba(16,185,129,.12); --out:#f43f5e; --outSoft:rgba(244,63,94,.12);
+    --warn:#f59e0b; --warnSoft:rgba(245,158,11,.12); --info:#38bdf8; --infoSoft:rgba(56,189,248,.12);
+    --btn:#fafafa; --btnText:#09090b;
     --r:12px; --top:env(safe-area-inset-top); --bot:env(safe-area-inset-bottom); color-scheme:dark;
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:'Plus Jakarta Sans',-apple-system,Segoe UI,sans-serif;
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:Inter,-apple-system,Segoe UI,sans-serif; letter-spacing:-.01em;
                -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums; }
   body { overflow:hidden; }
   button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0; }
@@ -52,14 +54,21 @@
   .ph h1 { font-size:24px; font-weight:800; margin:0; letter-spacing:-.4px; } .ph p { margin:3px 0 0; font-size:13px; color:var(--muted); }
 
   /* ===== bottom tabs + fab (phone) ===== */
-  .tabs { position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; background:rgba(15,18,24,.92); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  .tabs { position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; background:rgba(0,0,0,.88); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
           border-top:1px solid var(--line); padding:6px 6px max(6px, calc(var(--bot) - 10px)); }
   .tabs button { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10.5px; font-weight:600; color:var(--dim); padding:4px 0; position:relative; }
-  .tabs svg { width:22px; height:22px; } .tabs button.on { color:var(--text); } .tabs button.on svg { color:var(--accent); }
+  .tabs svg { width:22px; height:22px; } .tabs button.on { color:var(--text); } .tabs button.on svg { color:var(--text); }
   .cnt { min-width:17px; height:17px; padding:0 5px; border-radius:9px; background:var(--accent); color:#fff; font-size:10px; font-weight:700; line-height:17px; text-align:center; }
   .tabs .cnt { position:absolute; top:0; left:calc(50% + 7px); }
-  .fab { position:fixed; right:18px; bottom:calc(76px + var(--bot)); z-index:31; width:56px; height:56px; border-radius:18px; background:var(--accent); color:#fff;
-         display:grid; place-items:center; box-shadow:0 10px 28px rgba(59,130,246,.35); }
+  .syncpill { display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:600; color:var(--text2); padding:6px 10px; border-radius:20px; background:var(--card2); border:1px solid var(--line2); white-space:nowrap; }
+  .syncpill i { width:10px; height:10px; border-radius:50%; border:2px solid var(--dim); border-top-color:var(--text); animation:spin .8s linear infinite; }
+  .syncpill.off { color:var(--warn); border-color:rgba(245,158,11,.35); }
+  .syncpill[hidden] { display:none; }
+  .sug { margin-top:8px; } .sug .row { border-top:1px solid var(--line); padding:10px 4px; } .sug .row:first-child { border-top:0; } .hl { color:var(--text); background:rgba(250,250,250,.14); border-radius:3px; font-weight:700; }
+  .stp { width:34px; height:34px; border-radius:9px; border:1px solid var(--line2); background:var(--card2); color:var(--text); font-size:17px; font-weight:600; flex:none; display:grid; place-items:center; }
+  .stp.x { color:var(--muted); } .qty input { width:62px !important; padding:8px 6px; }
+  .fab { position:fixed; right:18px; bottom:calc(76px + var(--bot)); z-index:31; width:56px; height:56px; border-radius:18px; background:var(--btn); color:var(--btnText);
+         display:grid; place-items:center; box-shadow:0 10px 30px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08); }
   .fab svg { width:26px; height:26px; stroke-width:2.4; } .fab:active { transform:scale(.96); }
 
   /* ===== cards ===== */
@@ -72,7 +81,7 @@
   .kpi .k { font-size:12px; color:var(--muted); font-weight:600; display:flex; align-items:center; gap:7px; }
   .kpi .k i { width:22px; height:22px; border-radius:7px; display:grid; place-items:center; font-style:normal; }
   .kpi .k i svg { width:13px; height:13px; }
-  .kpi .v { font-size:22px; font-weight:800; margin:8px 0 3px; letter-spacing:-.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .kpi .v { font-size:22px; font-weight:700; margin:8px 0 3px; letter-spacing:-.6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .kpi .s { font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .kpi.in .k i { background:var(--inSoft); color:var(--in); } .kpi.in .v { color:var(--in); }
   .kpi.out .k i { background:var(--outSoft); color:var(--out); } .kpi.out .v { color:var(--out); }
@@ -85,7 +94,7 @@
            border:1px solid rgba(245,158,11,.22); color:var(--text); font-size:13.5px; margin-bottom:8px; }
   .alert .ai { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; background:rgba(245,158,11,.18); color:var(--warn); flex:none; }
   .alert .ai svg { width:16px; height:16px; } .alert b { margin-left:auto; color:var(--warn); white-space:nowrap; }
-  .alert.pk { background:var(--accentSoft); border-color:rgba(59,130,246,.25); } .alert.pk .ai { background:rgba(59,130,246,.2); color:var(--accent2); } .alert.pk b { color:var(--accent2); }
+  .alert.pk { background:var(--accentSoft); border-color:rgba(99,102,241,.25); } .alert.pk .ai { background:rgba(99,102,241,.2); color:var(--accent2); } .alert.pk b { color:var(--accent2); }
 
   /* ===== rows ===== */
   .rows { display:flex; flex-direction:column; }
@@ -112,7 +121,7 @@
   .tools { display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
   .chips { display:flex; gap:7px; overflow-x:auto; padding-bottom:2px; }
   .chip { flex:none; padding:8px 13px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-size:13px; font-weight:600; color:var(--text2); }
-  .chip span { color:var(--muted); font-weight:500; margin-left:4px; } .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; } .chip.on span { color:rgba(255,255,255,.8); }
+  .chip span { color:var(--muted); font-weight:500; margin-left:4px; } .chip.on { background:var(--btn); border-color:var(--btn); color:var(--btnText); } .chip.on span { color:#52525b; }
   .search { position:relative; flex:1; } .search svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:var(--dim); }
   .search input { padding-left:38px; }
   .tbl { background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
@@ -128,15 +137,15 @@
   .field { width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:11px; background:var(--panel); color:var(--text); -webkit-appearance:none; appearance:none; }
   select.field { background-image:linear-gradient(45deg,transparent 50%,#8790A2 50%),linear-gradient(135deg,#8790A2 50%,transparent 50%);
     background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%; background-size:5px 5px; background-repeat:no-repeat; padding-right:32px; }
-  .field:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accentSoft); }
+  .field:focus { outline:none; border-color:var(--dim); box-shadow:0 0 0 3px rgba(255,255,255,.06); }
   .fl { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:14px 2px 6px; } .fl:first-child { margin-top:0; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .two > div { min-width:0; }
   .seg { display:flex; gap:4px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:4px; margin-bottom:16px; }
   .seg button { flex:1; padding:9px 0; border-radius:9px; font-size:13.5px; font-weight:600; color:var(--muted); }
   .seg button.on { background:var(--card2); color:var(--text); box-shadow:inset 0 0 0 1px var(--line2); }
-  .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; border-radius:12px; padding:14px; font-size:15px; font-weight:700; background:var(--accent); color:#fff; margin-top:18px; }
-  .btn:hover { background:#2F74E6; } .btn:disabled { opacity:.5; } .btn:active { transform:scale(.99); }
-  .btn.sec { background:var(--card2); color:var(--text); border:1px solid var(--line2); margin-top:10px; } .btn.sec:hover { border-color:var(--dim); }
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; border-radius:10px; padding:13px; font-size:14.5px; font-weight:600; background:var(--btn); color:var(--btnText); margin-top:18px; transition:background .15s; }
+  .btn:hover { background:#e4e4e7; } .btn:disabled { opacity:.5; } .btn:active { transform:scale(.99); }
+  .btn.sec { background:var(--card); color:var(--text); border:1px solid var(--line2); margin-top:10px; } .btn.sec:hover { background:var(--card2); }
   .btn.sm { width:auto; padding:10px 16px; margin:0; font-size:13.5px; white-space:nowrap; flex:none; }
   .sum { display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding:12px 14px; border-radius:11px; background:var(--card2); font-size:13px; color:var(--muted); }
   .sum b { font-size:20px; color:var(--text); font-weight:800; }
@@ -193,10 +202,10 @@
   .atbl tr.cur td:first-child { color:var(--accent2); } .atbl tr.tot td { font-weight:800; border-top:1px solid var(--line2); } .atbl tbody tr { cursor:pointer; } .atbl tbody tr:hover td { background:rgba(255,255,255,.02); }
   .atbl .hide-s { display:none; }
   .opt { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:13px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); margin-bottom:8px; }
-  .opt.on { border-color:var(--accent); box-shadow:0 0 0 3px var(--accentSoft); } .opt .m { flex:1; min-width:0; } .opt .t { font-weight:700; } .opt .s { font-size:12px; color:var(--muted); margin-top:2px; }
-  .opt .ck { width:22px; height:22px; border-radius:50%; border:2px solid var(--line2); display:grid; place-items:center; flex:none; } .opt.on .ck { border-color:var(--accent); background:var(--accent); color:#fff; } .opt .ck svg { width:13px; height:13px; stroke-width:3; opacity:0; } .opt.on .ck svg { opacity:1; }
+  .opt.on { border-color:var(--text2); box-shadow:0 0 0 3px rgba(255,255,255,.06); } .opt .m { flex:1; min-width:0; } .opt .t { font-weight:700; } .opt .s { font-size:12px; color:var(--muted); margin-top:2px; }
+  .opt .ck { width:22px; height:22px; border-radius:50%; border:2px solid var(--line2); display:grid; place-items:center; flex:none; } .opt.on .ck { border-color:var(--btn); background:var(--btn); color:var(--btnText); } .opt .ck svg { width:13px; height:13px; stroke-width:3; opacity:0; } .opt.on .ck svg { opacity:1; }
   .sec-h { font-size:12px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.7px; margin:22px 2px 8px; }
-  .danger-zone { border-color:rgba(239,68,68,.35); } .btn.red { background:var(--out); } .btn.red:hover { background:#DC2626; }
+  .danger-zone { border-color:rgba(239,68,68,.35); } .btn.red { background:var(--out); color:#fff; } .btn.red:hover { background:#e11d48; }
   .linkbtn { font-size:12.5px; font-weight:600; color:var(--accent2); padding:4px 0; }
   form h1 { font-size:24px; font-weight:800; margin:16px 0 4px; letter-spacing:-.3px; } form p { font-size:14px; color:var(--muted); margin:0 0 18px; }
   .sw { position:relative; width:46px; height:28px; border-radius:20px; background:var(--line2); flex:none; transition:background .2s; }
@@ -250,7 +259,7 @@
     .sheet .grab { display:none; } .shd { padding:20px 22px; } .shb { padding:20px 22px 30px; }
     .addwrap { display:grid; grid-template-columns:minmax(0,560px) minmax(0,1fr); gap:16px; align-items:start; }
     #connect .cx-art { display:flex; flex:1; flex-direction:column; justify-content:space-between; padding:48px; background:
-       radial-gradient(70% 60% at 20% 15%, rgba(59,130,246,.22), transparent 70%), radial-gradient(60% 60% at 85% 95%, rgba(56,189,248,.10), transparent 70%), var(--panel);
+       radial-gradient(70% 60% at 20% 15%, rgba(99,102,241,.16), transparent 70%), radial-gradient(60% 60% at 85% 95%, rgba(255,255,255,.05), transparent 70%), var(--panel);
        border-right:1px solid var(--line); }
     .cx-art h2 { font-size:40px; line-height:1.1; font-weight:800; letter-spacing:-1px; margin:0; max-width:460px; } .cx-art h2 em { font-style:normal; color:var(--accent2); }
     .cx-art p { color:var(--muted); max-width:420px; line-height:1.6; }
@@ -263,10 +272,10 @@
 <body>
 <svg width="0" height="0" style="position:absolute">
   <symbol id="logo" viewBox="0 0 64 64">
-    <rect width="64" height="64" rx="16" fill="#3B82F6"/>
-    <path d="M13 25 32 16 51 25 51 45 32 54 13 45Z" fill="#FFFFFF"/>
-    <path d="M13 25 32 34 51 25M32 34V54" stroke="#3B82F6" stroke-width="3" fill="none" stroke-linejoin="round"/>
-    <path d="M22 20.5 41 29.5V36" stroke="#3B82F6" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect width="64" height="64" rx="16" fill="#FAFAFA"/>
+    <path d="M13 25 32 16 51 25 51 45 32 54 13 45Z" fill="#09090B"/>
+    <path d="M13 25 32 34 51 25M32 34V54" stroke="#FAFAFA" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <path d="M22 20.5 41 29.5V36" stroke="#FAFAFA" stroke-width="3" fill="none" stroke-linecap="round"/>
   </symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
@@ -344,9 +353,8 @@
     <button class="nav" data-tab="report"><svg class="i"><use href="#i-chart"/></svg>Reports</button>
     <div class="sep"></div><div class="lab">Tools</div>
     <button class="nav" id="sScan"><svg class="i"><use href="#i-scan"/></svg>Scan parcel</button>
-    <button class="nav" id="sLab"><svg class="i"><use href="#i-file"/></svg>Labels PDF</button>
-    <button class="nav" id="sUp"><svg class="i"><use href="#i-up"/></svg>Upload Orders / Payments</button>
-    <button class="nav" id="sSku"><svg class="i"><use href="#i-link"/></svg>Map SKUs<span class="cnt" id="nSku" hidden></span></button>
+    <button class="nav" id="sUp"><svg class="i"><use href="#i-up"/></svg>Upload files</button>
+    <button class="nav" id="sSku"><svg class="i"><use href="#i-link"/></svg>SKUs & Products<span class="cnt" id="nSku" hidden></span></button>
     <button class="nav" id="sRec"><svg class="i"><use href="#i-list"/></svg>Recent entries</button>
     <button class="me" id="sSet"><div class="av" id="meAv">M</div><div class="m"><span id="meName">—</span><small id="meUser">Settings</small></div>
       <svg class="i" style="width:18px;height:18px;color:var(--muted)"><use href="#i-gear"/></svg></button>
@@ -357,6 +365,7 @@
       <button class="brand mob" id="mAcct"><svg><use href="#logo"/></svg><div><small>Meesho account</small><b id="acctName2">—</b></div><svg class="i chev"><use href="#i-sw"/></svg></button>
       <div class="ttl"><b id="pgTitle">Overview</b><small id="upSub2">&nbsp;</small></div>
       <div class="grow"></div>
+      <span class="syncpill" id="syncPill" hidden></span>
       <button class="ib" id="scanBtn" title="Scan parcel" aria-label="Scan parcel"><svg class="i"><use href="#i-scan"/></svg></button>
       <button class="ib" id="upBtn" title="Upload Meesho file" aria-label="Upload Meesho file"><svg class="i"><use href="#i-up"/></svg></button>
       <button class="ib" id="refBtn" title="Refresh" aria-label="Refresh"><svg class="i"><use href="#i-ref"/></svg></button>
@@ -386,7 +395,6 @@
 <div class="sheet" id="sheet"><div class="grab"></div><div class="shd"><div class="tt" id="shT"></div><button class="ib" id="shX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div><div class="shb" id="shB"></div></div>
 <div id="toast"></div>
 <input type="file" id="filePick" multiple accept=".csv,.xlsx,.xls,.zip" hidden>
-<input type="file" id="pdfPick" accept="application/pdf,.pdf" hidden>
 
 <script>
 (function () {   // iPhone home-screen app: use the real screen height
@@ -443,13 +451,63 @@ function setData(d) {
 }
 function refresh(silent) {
   const b = $('refBtn'); b.classList.add('spin');
+  if (Q.length) { runQueue(); b.classList.remove('spin'); hideSplash(); return Promise.resolve(); }   // queue sends fresh data when done
   return server('getData').then(setData).catch(e => { if (!silent && !e.auth) toastError(e); })
     .finally(() => { b.classList.remove('spin'); hideSplash(); });
 }
+/* ===== instant saves: entries go into a queue and are sent to Google in the background, one by one ===== */
+const QUEUED = { addPurchase: 1, addSupplierPay: 1, addExpense: 1, addMove: 1, addPackerPay: 1, countPacker: 1, checkOrder: 1, mapSku: 1, setSkuParts: 1,
+                 addProduct: 1, addSupplier: 1, renameItem: 1, saveCombo: 1, deleteCombo: 1, deleteEntry: 1, setReturn: 1, updateProfile: 1, setPacker: 1 };
+let Q = load('queue', []), QBUSY = false;
+const num = v => v !== '' && v != null && isFinite(Number(v)) ? Number(v) : NaN;
+// quick checks on the phone, so a mistake shows now — not later when the queue reaches Google
+function precheck(fn, a) {
+  const o = DATA ? DATA.opts : { products: [], suppliers: [] }, has = (l, v) => l.indexOf(v) > -1;
+  if (/addPurchase|addSupplierPay/.test(fn) && !has(o.suppliers, a.supplier)) return 'Pick a supplier';
+  if (fn === 'addPurchase') { if (!has(o.products, a.product)) return 'Pick a product'; if (!(num(a.qty) > 0)) return 'Enter the quantity'; if (!(num(a.rate) >= 0)) return 'Enter the rate per piece'; }
+  if (/addSupplierPay|addExpense|addPackerPay/.test(fn) && !(num(a.amount) > 0)) return 'Enter an amount';
+  if (fn === 'addExpense' && !a.category) return 'Pick a category';
+  if (fn === 'addMove') { if (!has(o.products, a.product)) return 'Pick a product'; if (a.type === 'Count adjust' ? !num(a.qty) : !(num(a.qty) > 0)) return 'Enter the quantity'; }
+  if (fn === 'countPacker') { if (!has(o.products, a.product)) return 'Pick a product'; if (!(num(a.counted) >= 0)) return 'Enter how many pieces are there'; }
+  if (/addProduct|addSupplier/.test(fn)) { const n = String(a.name || '').trim(); if (!n) return 'Enter a name';
+    if ((fn === 'addProduct' ? o.products.concat(o.combos || []) : o.suppliers).some(x => x.toLowerCase() === n.toLowerCase())) return '"' + n + '" already exists'; }
+  if (fn === 'renameItem' && !String(a.name || '').trim()) return 'Enter a name';
+  return '';
+}
+function syncBadge(state) {
+  const b = $('syncPill'); if (!b) return;
+  b.hidden = !Q.length; b.className = 'syncpill' + (state === 'off' ? ' off' : '');
+  b.innerHTML = (state === 'off' ? '' : '<i></i>') + (state === 'off' ? 'Offline · ' + Q.length + ' waiting' : 'Saving ' + Q.length);
+}
+function enqueue(fn, arg) { Q.push({ fn: fn, arg: arg, store: STORE }); store('queue', Q); syncBadge(); runQueue(); }
+async function runQueue() {
+  if (QBUSY || !Q.length || !AUTH || !AUTH.token) return;
+  QBUSY = true; let last = null;
+  while (Q.length) {
+    const op = Q[0];
+    try { last = await apiPost(AUTH.url, { fn: op.fn, arg: op.arg, token: AUTH.token, store: op.store }); Q.shift(); store('queue', Q); syncBadge(); }
+    catch (e) {
+      if (e.auth) { QBUSY = false; signOut(true); toast(errMsg(e), 'err'); return; }
+      if (isNet(e)) { QBUSY = false; syncBadge('off'); setTimeout(runQueue, 8000); return; }
+      Q.shift(); store('queue', Q); syncBadge(); toast('Not saved: ' + errMsg(e), 'err');
+    }
+  }
+  QBUSY = false;
+  if (last && last.store === STORE) setData(last); else refresh(true);
+}
+addEventListener('online', runQueue);
 function save(fn, arg, okText, btn) {
-  if (btn) { btn.disabled = true; btn.dataset.t = btn.innerHTML; btn.textContent = 'Saving…'; }
   arg.cid = cid();
   if ('date' in arg && !/^\d{4}-\d{2}-\d{2}$/.test(String(arg.date || ''))) arg.date = today();   // empty / half-typed date → today
+  if (QUEUED[fn]) {
+    const bad = precheck(fn, arg);
+    if (bad) { toastError(bad); return Promise.resolve(false); }
+    if (fn === 'deleteEntry') [RAW, RAW.alt].forEach(x => { if (x && x.recent) x.recent = x.recent.filter(r => r.id !== arg.id); });
+    if (fn === 'deleteEntry') { applyView(); renderAll(); }
+    enqueue(fn, arg); if (okText) toast(okText);
+    return Promise.resolve(true);
+  }
+  if (btn) { btn.disabled = true; btn.dataset.t = btn.innerHTML; btn.textContent = 'Saving…'; }
   return server(fn, arg).then(d => { setData(d); if (okText) toast(okText); return d; })
     .catch(e => { if (!e.auth) toastError(e); return false; })
     .finally(() => { if (btn && document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = btn.dataset.t; } });
@@ -531,9 +589,9 @@ function renderHome() {
     kpi('st', 'box', 'Stock value', rs(S.stockValue), S.stockPcs + ' pcs' + (S.usesPacker ? ' · ' + S.packerPcs + ' at ' + pk : ''), 'kSt') + '</div>';
   h += '<div class="card" style="margin-bottom:12px"><div class="ch"><h3>Upload from Meesho</h3><span class="mut" style="font-size:12px">' + esc(DATA.lastUpload ? 'Last: ' + DATA.lastUpload : 'Nothing uploaded yet') + '</span></div>' +
     '<div class="actions" style="margin-bottom:0"><button class="btn" id="upO">' + ic('up') + 'Orders CSV</button><button class="btn" id="upP">' + ic('up') + 'Payments Excel / ZIP</button>' +
-    '<button class="btn sec" id="upL">' + ic('file') + 'Labels PDF</button></div><div class="note" style="margin-bottom:0">Payments: Meesho → Payments → download (Outstanding / Paid). Excel or ZIP both work. On PC you can also drag files onto this page.</div></div>';
+    '</div><div class="note" style="margin-bottom:0">Payments: Meesho → Payments → download (Outstanding / Paid). Excel or ZIP both work. On PC you can also drag files onto this page.</div></div>';
   if (DATA.stores.length > 1) h += accountsCard();
-  if (COMM) h += '<div class="card" style="margin-bottom:12px;border-color:rgba(59,130,246,.35)"><div class="mini"><div><span>Your commission</span><b class="pos">' + rs(S.myCommission) +
+  if (COMM) h += '<div class="card" style="margin-bottom:12px;border-color:rgba(99,102,241,.35)"><div class="mini"><div><span>Your commission</span><b class="pos">' + rs(S.myCommission) +
     '</b></div><div><span>Profit + commission</span><b class="' + cls(S.profit + S.myCommission) + '">' + rs(S.profit + S.myCommission) + '</b></div></div></div>';
   let alerts = '';
   const neg = DATA.products.filter(p => p.atPacker < 0);
@@ -570,7 +628,7 @@ function renderHome() {
   on('kOut', () => go('sup')); on('seeSup', () => go('sup')); on('kSt', () => go('stock')); on('seePk', () => go('packer')); on('aNeg', () => go('packer'));
   on('aNo', pend('none')); on('aRet', pend('ret')); on('aSku', openSkus);
   on('aUp', () => $('filePick').click()); on('acAdd', openAccounts);
-  on('upO', () => $('filePick').click()); on('upP', () => $('filePick').click()); on('upL', openLabels);
+  on('upO', () => $('filePick').click()); on('upP', () => $('filePick').click());
   $('s-home').querySelectorAll('tr[data-st]').forEach(r => r.onclick = () => switchStore(r.dataset.st));
   bindOpeners($('s-home'));
 }
@@ -615,11 +673,9 @@ function renderPending() {
     const tot = list.reduce((a, o) => a + (o.pay === 'Received' ? o.received : o.upcoming), 0), pf = list.reduce((a, o) => a + (o.profit || 0), 0);
     if (tot) h += '<div class="note">' + list.length + ' orders · Meesho amount <b class="pos">' + rs(tot) + '</b> · profit <b class="' + cls(pf) + '">' + rs(pf) + '</b></div>';
     const amt = o => o.pay === 'Upcoming' ? '<span class="pos">' + rs(o.upcoming, 2) + '</span>' : o.pay === 'Received' ? rs(o.received, 2) : '<span class="mut">—</span>';
-    h += list.length ? '<div class="tbl"><div class="th"><span>Date</span><span>Product</span><span>Order no</span><span>Status</span><span>Payment</span><span style="text-align:right">Amount</span><span style="text-align:right">Profit</span></div>' +
-      list.slice(0, 400).map(o => '<button class="tr" data-o="' + esc(o.sub) + '"><span class="c-d">' + shortDate(o.date) + '</span><span class="c-p">' + esc(o.product) +
-        '</span><span class="c-o">' + esc(o.sub) + '</span><span class="c-st">' + statusPill(o.status) + '</span><span class="c-m">' + shortDate(o.date) + ' · ' + esc(o.status === 'Pending' ? 'Ready to ship' : o.status) + ' · ' + esc(o.sub) +
-        '</span><span class="c-s">' + payPill(o) + '</span><span class="c-a">' + amt(o) +
-        '</span><span class="c-pf">' + (o.profit === null ? '<span class="mut">—</span>' : '<span class="' + cls(o.profit) + '">' + rs(o.profit, 2) + '</span>') + '</span></button>').join('') + '</div>' +
+    h += list.length ? '<div class="card" style="padding:4px 14px"><div class="rows">' + list.slice(0, 400).map(o => '<button class="row" data-o="' + esc(o.sub) + '"><div class="m"><div class="t">' + esc(o.product) + (o.qty > 1 ? ' × ' + o.qty : '') +
+        '</div><div class="s">' + shortDate(o.date) + ' · ' + esc(o.sub) + '</div></div><div class="r">' + amt(o) + '<small>' + esc(o.status === 'Pending' ? 'Ready to ship' : o.status) +
+        (o.pay === 'Upcoming' && o.payOn ? ' · ' + shortDate(o.payOn) : '') + '</small></div></button>').join('') + '</div></div>' +
       (list.length > 400 ? '<div class="note">Showing 400 of ' + list.length + '. Use search to find others.</div>' : '')
       : '<div class="card empty">' + (q ? 'Nothing matches “' + esc(PSEARCH) + '”.' : PFILTER === 'all' ? 'Nothing pending. Every order is paid.' : 'No orders here.') + '</div>';
   }
@@ -630,6 +686,7 @@ function renderPending() {
   const s = $('pSearch');
   if (s) s.oninput = () => { PSEARCH = s.value; const pos = s.selectionStart; renderPending(); const n = $('pSearch'); n.focus(); n.setSelectionRange(pos, pos); };
 }
+const hi = (t, q) => { t = String(t || ''); const i = t.toLowerCase().indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<b class="hl">' + esc(t.slice(i, i + q.length)) + '</b>' + esc(t.slice(i + q.length)); };
 const kv = (k, v) => '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>';
 const findOrd = sub => DATA.pending.filter(x => x.sub === sub)[0] || (ALLORD || []).filter(x => x.sub === sub)[0];
 function openOrder(sub) {
@@ -692,8 +749,7 @@ function renderPacker() {
     '<button class="btn sec" data-mv="Taken back">' + ic('in') + 'Take back</button>' +
     '<button class="btn sec" data-mv="Packer sold">' + ic('chart') + pk + ' sold</button>' +
     '<button class="btn sec" id="pkPay">' + ic('check') + pk + ' paid you</button>' +
-    '<button class="btn sec" id="pkCount">' + ic('list') + 'Count check</button>' +
-    '<button class="btn sec" id="pkLab">' + ic('file') + 'Labels PDF</button></div>';
+    '<button class="btn sec" id="pkCount">' + ic('list') + 'Count check</button></div>';
   h += '<div class="card"><div class="ch"><h3>Pieces at ' + pk + '</h3></div>' + (P.length ? '<div class="scroll-x"><table class="rt"><thead><tr><th>Product</th><th>At ' + pk + '</th><th>With you</th><th>Value</th></tr></thead><tbody>' +
     P.map(p => '<tr><td><b>' + esc(p.name) + '</b></td><td class="' + (p.atPacker < 0 ? 'neg' : '') + '"><b>' + p.atPacker + '</b></td><td>' + p.withMe + '</td><td>' + rs(p.packerValue) + '</td></tr>').join('') +
     '</tbody><tfoot><tr class="tot"><td>Total</td><td>' + S.packerPcs + '</td><td>' + S.withMePcs + '</td><td>' + rs(S.packerValue) + '</td></tr></tfoot></table></div>' : '<div class="empty">Add products first.</div>') +
@@ -702,7 +758,7 @@ function renderPacker() {
   h += '<div class="card"><div class="ch"><h3>History</h3></div>' + (hist.length ? '<div class="rows">' + hist.slice(0, 60).map(entryRow).join('') + '</div>' : '<div class="empty">Nothing yet. Start with “Give stock”.</div>') + '</div>';
   $('s-packer').innerHTML = h;
   $('s-packer').querySelectorAll('[data-mv]').forEach(b => b.onclick = () => openMove(b.dataset.mv));
-  $('pkPay').onclick = openPackPay; $('pkCount').onclick = () => openCount(); $('pkLab').onclick = openLabels;
+  $('pkPay').onclick = openPackPay; $('pkCount').onclick = () => openCount();
   $('pkRen').onclick = () => { openSheet('Packer name', 'Who keeps your stock and ships', '<label class="fl">Name</label><input class="field" id="pnN" value="' + esc(DATA.opts.packer) + '"><button class="btn" id="pnGo">Save</button>');
     $('pnGo').onclick = () => save('setPacker', { name: $('pnN').value }, 'Saved', $('pnGo')).then(d => { if (d) { closeSheet(); go(TAB); } }); };
   bindDeletes(null, $('s-packer'));
@@ -821,17 +877,11 @@ function renderStock() {
       '<div><span>Net sold</span><b>' + p.netSold + ' pcs</b></div><div><span>Total profit</span><b class="' + cls(p.profit) + '">' + rs(p.profit) + '</b></div></div>' +
       '<button class="linkbtn" style="margin-top:10px" data-ren="' + i + '">' + ic('edit', 'width:13px;height:13px;vertical-align:-2px') + ' Edit name, note, rate</button></div>';
   }).join('') + '</div>' : '<div class="card empty">No products yet. Add your own product names (e.g. White, Black, Bhungli), then map Meesho SKUs to them.</div>';
-  const C = DATA.combos;
-  h += '<div class="card" style="margin-top:12px"><div class="ch"><h3>Combos (product types)</h3><button class="lnk" id="cbAdd">+ New combo</button></div>' +
-    (C.length ? '<div class="rows">' + C.map((c, i) => '<button class="row" data-cb="' + i + '"><div class="av">' + ic('layers') + '</div><div class="m"><div class="t">' + esc(c.name) + '</div><div class="s">' +
-      esc(c.parts.map(x => x.qty + ' ' + x.product).join(' + ')) + ' · cost ' + rs(c.unitCost, 2) + ' · ' + c.skus + ' SKU' + (c.skus === 1 ? '' : 's') + '</div></div><div class="r ' + cls(c.perOrder) + '">' +
-      (c.perOrder === null ? '<span class="mut">—</span>' : rs(c.perOrder, 2)) + '<small>profit / set · ' + c.orders + ' orders</small></div></button>').join('') + '</div>'
-      : '<div class="empty">A combo is one listing that uses several pieces — e.g. 1 White + 1 Bhungli. Create it, then map its SKUs to it.</div>') + '</div>';
+  h += '<button class="btn sec" id="skGo" style="margin-top:14px">' + ic('link', 'width:16px;height:16px') + 'SKUs & Products — what goes into each SKU</button>';
   $('s-stock').innerHTML = h;
   $('prAdd').onclick = () => openNameForm('addProduct', 'Product', 'Note');
-  $('cbAdd').onclick = () => openCombo();
+  $('skGo').onclick = () => openCatalog('sku');
   $('s-stock').querySelectorAll('[data-ren]').forEach(b => b.onclick = () => openProduct(P[+b.dataset.ren]));
-  $('s-stock').querySelectorAll('[data-cb]').forEach(b => b.onclick = () => openCombo(C[+b.dataset.cb]));
 }
 function openProduct(p) {
   openSheet('Edit product', p.name, '<label class="fl">Name</label><input class="field" id="epN" value="' + esc(p.name) + '">' +
@@ -842,18 +892,6 @@ function openProduct(p) {
   $('epGo').onclick = () => save('renameItem', { kind: 'product', old: p.name, name: $('epN').value, note: $('epNote').value, baseRate: $('epB').value, comm: COMM ? $('epC').value : undefined },
     'Saved', $('epGo')).then(d => { if (d) closeSheet(); });
 }
-function openCombo(c) {
-  const qty = {}; if (c) c.parts.forEach(x => qty[x.product] = x.qty);
-  if (!DATA.opts.products.length) return toastError('Add your products first');
-  openSheet(c ? 'Edit combo' : 'New combo', 'Pieces used in one order', '<label class="fl">Combo name</label><input class="field" id="cbN" value="' + esc(c ? c.name : '') + '" placeholder="e.g. White + Bhungli set">' +
-    '<div class="sec-h">Pieces in one order</div><div class="card">' + DATA.opts.products.map((p, i) => '<div class="qty"><div class="m">' + esc(p) + '</div><input class="field" type="number" inputmode="numeric" min="0" data-q="' + i + '" value="' + (qty[p] || '') + '" placeholder="0"></div>').join('') + '</div>' +
-    '<div class="note">Example: 1 White and 1 Bhungli. Every order of a SKU mapped to this combo takes these pieces out of stock.</div><button class="btn" id="cbGo">Save combo</button>' +
-    (c ? '<button class="btn sec" id="cbDel" style="color:var(--out)">Delete combo</button>' : ''));
-  $('cbGo').onclick = () => { const parts = []; $('shB').querySelectorAll('[data-q]').forEach(i => { if (+i.value > 0) parts.push({ product: DATA.opts.products[+i.dataset.q], qty: +i.value }); });
-    save('saveCombo', { old: c ? c.name : '', name: $('cbN').value, parts: parts }, 'Combo saved', $('cbGo')).then(d => { if (d) closeSheet(); }); };
-  if (c) $('cbDel').onclick = () => save('deleteCombo', { name: c.name }, 'Combo deleted', $('cbDel')).then(d => { if (d) closeSheet(); });
-}
-
 /* ================= REPORTS ================= */
 let RPER = 'month', RFROM = '', RTO = '';
 function perRange(k) {
@@ -921,17 +959,15 @@ function renderMore() {
   $('s-more').innerHTML = '<div class="ph"><div><h1>More</h1></div></div><div class="tiles">' +
     tile('mSw', 'sw', 'Meesho accounts', DATA.stores.length + ' account' + (DATA.stores.length > 1 ? 's' : '') + ' · switch or add') +
     tile('mScan', 'scan', 'Scan parcel', 'Cancelled / returned parcel → reason, stock, loss') +
-    tile('mLab', 'file', 'Labels PDF', 'Cut off the invoice · save orders with AWB') +
     tile('mUp', 'up', 'Upload Orders / Payments', 'CSV, Excel or ZIP · into ' + esc(curStore() ? curStore().name : 'this account')) +
     tile('mRep', 'chart', 'Reports', 'Weekly / monthly · top SKUs · PDF') +
     tile('mSup', 'users', 'Suppliers', DATA.suppliers.length + ' · ' + rs(DATA.summary.due) + ' to pay') +
-    tile('mSku', 'link', 'Map SKUs', DATA.skus.length ? DATA.skus.length + ' new SKU' + (DATA.skus.length > 1 ? 's' : '') + ' to map' : 'All SKUs mapped', DATA.skus.length ? '<span class="cnt">' + DATA.skus.length + '</span>' : '') +
-    tile('mCb', 'layers', 'Combos', DATA.combos.length + ' combo' + (DATA.combos.length === 1 ? '' : 's') + ' · e.g. 1 White + 1 Bhungli') +
+    tile('mCb', 'layers', 'SKUs & Products', DATA.skus.length ? DATA.skus.length + ' SKU' + (DATA.skus.length > 1 ? 's' : '') + ' to set up' : 'What goes into each Meesho SKU', DATA.skus.length ? '<span class="cnt">' + DATA.skus.length + '</span>' : '') +
     tile('mRec', 'list', 'Recent entries', 'Purchases, payments, expenses, packer') +
     tile('mAddP', 'box', 'Add product', 'One product can have many SKUs') +
     tile('mSet', 'gear', 'Settings', esc(DATA.user.name) + ' · password, accounts, sign out') + '</div>';
-  $('mSw').onclick = openAccounts; $('mUp').onclick = () => $('filePick').click(); $('mSku').onclick = openSkus; $('mRec').onclick = openRecent;
-  $('mScan').onclick = openScan; $('mLab').onclick = openLabels; $('mRep').onclick = () => go('report'); $('mSup').onclick = () => go('sup'); $('mCb').onclick = () => go('stock');
+  $('mSw').onclick = openAccounts; $('mUp').onclick = () => $('filePick').click(); $('mRec').onclick = openRecent;
+  $('mScan').onclick = openScan; $('mRep').onclick = () => go('report'); $('mSup').onclick = () => go('sup'); $('mCb').onclick = () => openCatalog();
   $('mAddP').onclick = () => openNameForm('addProduct', 'Product', 'Note');
   $('mSet').onclick = openSettings;
 }
@@ -1046,40 +1082,90 @@ function openNameForm(fn, what, noteLabel) {
   $('nGo').onclick = () => save(fn, { name: $('nName').value, note: $('nNote').value, baseRate: prod ? $('nRate').value : undefined, comm: prod && COMM ? $('nComm').value : undefined },
     what + ' added', $('nGo')).then(d => { if (d) closeSheet(); });
 }
-function skuSelect(id, sel) {
-  const o = DATA.opts, op = x => '<option' + (x === sel ? ' selected' : '') + '>' + esc(x) + '</option>';
-  return '<select class="field" id="' + id + '"><option value="">Pick product or combo</option><optgroup label="Products">' + o.products.map(op).join('') + '</optgroup>' +
-    (o.combos.length ? '<optgroup label="Combos">' + o.combos.map(op).join('') + '</optgroup>' : '') + '</select>';
+/* ================= SKUs & PRODUCTS ================= */
+// Two simple lists. A SKU holds the products (and how many) that go into one order of it.
+let CATTAB = 'sku', CATQ = '';
+function skuParts(target) {
+  if (!target) return [];
+  const c = DATA.combos.filter(x => x.name === target)[0];
+  return c ? c.parts.map(p => ({ product: p.product, qty: p.qty })) : (DATA.opts.products.indexOf(target) > -1 ? [{ product: target, qty: 1 }] : []);
 }
-function openSkus(all) {
-  const o = DATA.opts.products, list = all === true ? DATA.skuAll.map(s => ({ sku: s[0], cur: s[1], name: s[2] })) : DATA.skus.map(s => ({ sku: s.sku, cur: '', name: s.name, orders: s.orders }));
-  let h = (!o.length ? '<div class="alert pk"><span class="ai">' + ic('alert') + '</span>Add your products first (Stock → Add product).</div>' : '') +
-    (list.length ? '<div class="note" style="margin-top:0">' + (all === true ? 'Change what a SKU is. Old orders of that SKU are counted again with the new product.' : 'Pick which product — or combo — each Meesho SKU is. Once per SKU.') + '</div>' +
-      list.map((s, i) => '<div class="card"><div style="font-weight:700">' + esc(s.sku) + '</div><div class="note" style="margin:4px 0 12px">' + esc(String(s.name || '').slice(0, 120)) +
-        (s.orders ? ' · ' + s.orders + ' orders' : '') + '</div><div style="display:flex;gap:8px">' + skuSelect('sk' + i, s.cur) + '<button class="btn sm" data-sk="' + i + '">Save</button></div></div>').join('')
-      : '<div class="card empty">All SKUs are mapped.</div>') +
-    (all === true ? '' : '<button class="btn sec" id="skAll">' + ic('link', 'width:16px;height:16px') + 'Change an already mapped SKU</button>');
-  openSheet('Map SKUs', all === true ? DATA.skuAll.length + ' SKUs' : DATA.skus.length + ' to map · ' + (curStore() ? curStore().name : ''), h);
-  $('shB').querySelectorAll('[data-sk]').forEach(b => b.onclick = () => {
-    const i = +b.dataset.sk, p = $('sk' + i).value;
-    if (!p) return toastError('Pick a product or combo');
-    save('mapSku', { sku: list[i].sku, product: p }, 'SKU mapped', b).then(d => { if (d) openSkus(all); });
-  });
-  if ($('skAll')) $('skAll').onclick = () => openSkus(true);
+const partsText = ps => ps.map(p => p.qty + ' × ' + p.product).join(' + ');
+function openCatalog(tab) {
+  if (tab) CATTAB = tab;
+  const S = DATA.skuAll || [], P = DATA.products;
+  const seg = (k, t) => '<button data-ct="' + k + '" class="' + (CATTAB === k ? 'on' : '') + '">' + t + '</button>';
+  let h = '<div class="seg">' + seg('sku', 'SKUs · ' + S.length) + seg('prod', 'Products · ' + P.length) + '</div>';
+  if (CATTAB === 'sku') {
+    const q = CATQ.trim().toLowerCase();
+    const list = S.map(s => ({ sku: s[0], name: s[2], parts: skuParts(s[1]) })).filter(s => !q || (s.sku + ' ' + s.name + ' ' + partsText(s.parts)).toLowerCase().indexOf(q) > -1)
+      .sort((a, b) => (a.parts.length ? 1 : 0) - (b.parts.length ? 1 : 0) || a.sku.localeCompare(b.sku));
+    h += '<div class="search" style="margin-bottom:12px">' + ic('search') + '<input class="field" id="ctQ" placeholder="Search SKU" value="' + esc(CATQ) + '" autocomplete="off"></div>' +
+      (list.length ? '<div class="card" style="padding:4px 14px"><div class="rows">' + list.map(s => '<button class="row" data-sku="' + esc(s.sku) + '"><div class="m"><div class="t">' + esc(s.sku) +
+        '</div><div class="s">' + (s.parts.length ? esc(partsText(s.parts)) : '<span class="wrn">Not set up — tap to add products</span>') + '</div></div>' +
+        (s.parts.length ? '<span class="mut" style="font-size:18px">›</span>' : '<span class="pill p-up">Set up</span>') + '</button>').join('') + '</div></div>'
+        : '<div class="card empty">' + (q ? 'No SKU matches.' : 'SKUs appear here after you upload a Meesho Orders or Payments file.') + '</div>');
+  } else {
+    h += '<button class="btn" id="ctAdd" style="margin:0 0 12px">' + ic('plus', 'width:16px;height:16px') + 'Add product</button>' +
+      (P.length ? '<div class="card" style="padding:4px 14px"><div class="rows">' + P.map((p, i) => '<button class="row" data-pr="' + i + '"><div class="m"><div class="t">' + esc(p.name) +
+        '</div><div class="s">Base ' + rs(p.baseRate || p.realCostPc, 2) + (COMM ? ' · comm ' + rs(p.comm || 0, 2) : '') + ' · used in ' + p.skus + ' SKU' + (p.skus === 1 ? '' : 's') + '</div></div><div class="r">' + p.stock +
+        '<small>in stock</small></div></button>').join('') + '</div></div>' : '<div class="card empty">Add the things you buy from your supplier — e.g. White, Black, Bhungli.</div>');
+  }
+  openSheet('SKUs & Products', CATTAB === 'sku' ? 'Tap a SKU to set what goes into one order' : 'What you buy and keep in stock', h);
+  $('shB').querySelectorAll('[data-ct]').forEach(b => b.onclick = () => openCatalog(b.dataset.ct));
+  $('shB').querySelectorAll('[data-sku]').forEach(b => b.onclick = () => openSkuEdit(b.dataset.sku));
+  $('shB').querySelectorAll('[data-pr]').forEach(b => b.onclick = () => openProduct(P[+b.dataset.pr]));
+  if ($('ctAdd')) $('ctAdd').onclick = () => openNameForm('addProduct', 'Product', 'Note');
+  const qi = $('ctQ'); if (qi) qi.oninput = () => { CATQ = qi.value; const pos = qi.selectionStart; openCatalog(); const n = $('ctQ'); n.focus(); n.setSelectionRange(pos, pos); };
+}
+function openSkus() { openCatalog('sku'); }
+function openSkuEdit(sku) {
+  const s = (DATA.skuAll || []).filter(x => x[0] === sku)[0]; if (!s) return;
+  if (!DATA.opts.products.length) { toastError('Add your products first'); return openCatalog('prod'); }
+  let parts = skuParts(s[1]);
+  const draw = () => {
+    const free = DATA.opts.products.filter(p => !parts.some(x => x.product === p));
+    const h = '<div class="note" style="margin-top:0">' + esc(s[2] || 'Meesho SKU') + '</div>' +
+      '<div class="sec-h">One order of this SKU uses</div><div class="card" style="padding:4px 14px">' +
+      (parts.length ? parts.map((p, i) => '<div class="qty"><div class="m">' + esc(p.product) + '</div>' +
+        '<button class="stp" data-dn="' + i + '">−</button><input class="field" type="number" inputmode="numeric" min="1" data-q="' + i + '" value="' + p.qty + '"><button class="stp" data-up="' + i + '">+</button>' +
+        '<button class="stp x" data-rm="' + i + '">' + ic('x', 'width:14px;height:14px') + '</button></div>').join('') : '<div class="empty" style="padding:16px">No products yet.</div>') + '</div>' +
+      (free.length ? '<div style="display:flex;gap:8px;margin-top:12px"><select class="field" id="seAdd"><option value="">+ Add a product</option>' + free.map(p => '<option>' + esc(p) + '</option>').join('') + '</select></div>' : '') +
+      '<button class="btn" id="seGo">Save</button><div class="note">Example: a SKU that sells 1 White + 1 Bhungli takes both out of stock for every order, and its cost is both together.</div>';
+    openSheet(sku, 'SKU', h);
+    const B = $('shB');
+    B.querySelectorAll('[data-q]').forEach(i => i.oninput = () => { parts[+i.dataset.q].qty = Math.max(1, Math.round(+i.value || 1)); });
+    B.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { parts[+b.dataset.up].qty++; draw(); });
+    B.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const p = parts[+b.dataset.dn]; if (p.qty > 1) { p.qty--; draw(); } });
+    B.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { parts.splice(+b.dataset.rm, 1); draw(); });
+    if ($('seAdd')) $('seAdd').onchange = () => { if ($('seAdd').value) { parts.push({ product: $('seAdd').value, qty: 1 }); draw(); } };
+    $('seGo').onclick = () => {
+      const clean = parts.filter(p => p.qty >= 1);
+      save('setSkuParts', { sku: sku, parts: clean }, 'SKU saved').then(ok => { if (!ok) return;
+        // show it right away; Google confirms in the background
+        const single = clean.length === 1 && clean[0].qty === 1, target = !clean.length ? '' : single ? clean[0].product : sku;
+        [RAW, RAW.alt].forEach(x => { if (!x) return;
+          if (x.skuAll) x.skuAll = x.skuAll.map(r => r[0] === sku ? [r[0], target, r[2]] : r);
+          if (x.combos) { x.combos = x.combos.filter(c => c.name !== sku); if (target === sku) x.combos.push({ name: sku, parts: clean, unitCost: 0, skus: 1, orders: 0, profit: 0, perOrder: null }); }
+          if (x.skus) x.skus = target ? x.skus.filter(r => r.sku !== sku) : x.skus; });
+        applyView(); renderAll(); openCatalog('sku'); });
+    };
+  };
+  draw();
 }
 function openRecent() {
   openSheet('Recent entries', 'Tap Delete, then Confirm, to remove a mistake',
     DATA.recent.length ? '<div class="card"><div class="rows">' + DATA.recent.map(entryRow).join('') + '</div></div>' : '<div class="card empty">No entries yet.</div>');
   bindDeletes(openRecent);
 }
-$('sSku').onclick = () => openSkus(); $('sRec').onclick = () => openRecent();
+$('sSku').onclick = () => openCatalog('sku'); $('sRec').onclick = () => openRecent();
 
 /* ================= UPLOAD ================= */
 $('upBtn').onclick = $('sUp').onclick = () => $('filePick').click();
 addEventListener('dragover', e => { e.preventDefault(); });
 addEventListener('drop', e => { e.preventDefault(); if (!DATA) return; const f = [...(e.dataTransfer && e.dataTransfer.files || [])];
   const pdf = f.filter(x => /\.pdf$/i.test(x.name)), other = f.filter(x => !/\.pdf$/i.test(x.name));
-  if (other.length) upload(other); else if (pdf.length) { const dt = new DataTransfer(); dt.items.add(pdf[0]); $('pdfPick').files = dt.files; $('pdfPick').onchange(); } });
+  if (other.length) upload(other); else if (pdf.length) toast('PDF is not needed — upload the Orders CSV or Payments Excel', 'err'); });
 $('filePick').onchange = () => { const f = [...$('filePick').files]; $('filePick').value = ''; if (f.length) upload(f); };
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load the file reader. Check internet.')); document.head.appendChild(s); }); }
 async function libs() {
@@ -1147,146 +1233,7 @@ async function saveBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
 const CDN = 'https://cdn.jsdelivr.net/npm/';
-async function pdfLibs() {
-  if (!window.pdfjsLib) { await loadScript(CDN + 'pdfjs-dist@3.11.174/build/pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + 'pdfjs-dist@3.11.174/build/pdf.worker.min.js'; }
-  if (!window.PDFLib) await loadScript(CDN + 'pdf-lib@1.17.1/dist/pdf-lib.min.js');
-}
 async function qrLib() { if (!window.Html5Qrcode) await loadScript(CDN + 'html5-qrcode@2.3.8/html5-qrcode.min.js'); }
-
-/* ================= LABELS PDF ================= */
-let LAB = null, LMODE = load('lmode', 'label');
-function openLabels() {
-  if (LAB) return showLabels();
-  openSheet('Labels PDF', 'Cut off the invoice · save orders', '<div class="card"><div style="font-weight:700">Pick the Meesho labels PDF</div>' +
-    '<div class="note">Meesho Supplier Panel → Orders → Ready to ship → download labels. The PDF is read here on your phone / PC — nothing is sent to Meesho.</div>' +
-    '<button class="btn" id="lbPick">' + ic('file', 'width:17px;height:17px') + 'Choose PDF</button></div>');
-  $('lbPick').onclick = () => $('pdfPick').click();
-}
-$('pdfPick').onchange = async () => {
-  const f = $('pdfPick').files[0]; $('pdfPick').value = ''; if (!f) return;
-  openSheet('Labels PDF', f.name, '<div class="card empty">Reading labels…</div>');
-  try { await pdfLibs(); const bytes = new Uint8Array(await f.arrayBuffer()); LAB = { name: f.name, bytes: bytes, pages: await readLabelPdf(bytes) }; showLabels(); }
-  catch (e) { LAB = null; openSheet('Labels PDF', f.name, '<div class="card log err">❌ ' + esc(errMsg(e)) + '</div>'); }
-};
-function showLabels() {
-  const P = LAB.pages, ok = P.filter(p => p.ok), other = P.length - P.filter(p => p.crop).length;
-  const map = {}; (DATA.skuAll || []).forEach(s => map[s[0]] = s[1]);
-  const combo = {}; DATA.combos.forEach(c => combo[c.name] = c.parts);
-  const bySku = {}, pieces = {}; let unknown = 0;
-  ok.forEach(p => p.items.forEach(i => { bySku[i.sku] = (bySku[i.sku] || 0) + i.qty; const t = map[i.sku];
-    if (!t) { unknown += i.qty; return; } (combo[t] || [{ product: t, qty: 1 }]).forEach(c => pieces[c.product] = (pieces[c.product] || 0) + c.qty * i.qty); }));
-  const seg = (k, t) => '<button data-l="' + k + '" class="' + (LMODE === k ? 'on' : '') + '">' + t + '</button>';
-  const h = '<div class="mini" style="margin-bottom:12px"><div><span>Pages</span><b>' + P.length + '</b></div><div><span>Orders read</span><b>' + ok.length + '</b></div></div>' +
-    (other ? '<div class="alert" style="cursor:default"><span class="ai">' + ic('alert') + '</span>' + other + ' page' + (other > 1 ? 's are' : ' is') + ' not a Meesho label — kept as is</div>' : '') +
-    '<div class="card"><div class="ch"><h3>Pieces to pack</h3></div><div class="rows">' +
-    Object.keys(pieces).map(n => '<div class="row"><div class="av">' + ic('box') + '</div><div class="m"><div class="t">' + esc(n) + '</div></div><div class="r">' + pieces[n] + '<small>pcs</small></div></div>').join('') +
-    (unknown ? '<div class="row"><div class="av">' + ic('link') + '</div><div class="m"><div class="t">New SKUs (not mapped yet)</div></div><div class="r wrn">' + unknown + '<small>pcs</small></div></div>' : '') + '</div></div>' +
-    '<div class="sec-h">Print layout</div><div class="seg">' + seg('label', 'Label only') + seg('4x6', '4×6 thermal') + seg('a4', '2 per A4') + '</div>' +
-    '<button class="btn" id="lbDl">' + ic('dl', 'width:17px;height:17px') + 'Download labels (invoice removed)</button>' +
-    '<button class="btn sec" id="lbSave">' + ic('up', 'width:17px;height:17px') + 'Save ' + ok.length + ' orders to ' + esc(curStore().name) + '</button>' +
-    '<button class="btn sec" id="lbNew">' + ic('file', 'width:17px;height:17px') + 'Choose another PDF</button>' +
-    '<div class="note">Saving adds order no, AWB, SKU, qty, price and state, so the scanner finds these parcels later. Keep uploading Meesho Orders / Payment files for status and money.</div>' +
-    '<div class="sec-h">By SKU</div><div class="card"><div class="rows">' + Object.keys(bySku).map(s => '<div class="row"><div class="m"><div class="t">' + esc(s) + '</div><div class="s">' + esc(map[s] || 'not mapped') + '</div></div><div class="r">' + bySku[s] + '</div></div>').join('') + '</div></div>' +
-    '<div class="sec-h">Orders</div><div class="card lbl-list"><div class="rows">' + ok.map(p => '<div class="row"><div class="m"><div class="t">' + esc(p.sku) + ' × ' + p.qty + '</div><div class="s">' + esc(p.sub) +
-      (p.awb ? ' · ' + esc(p.awb) : '') + ' · ' + esc(p.state || '') + '</div></div><div class="r">' + (p.price ? rs(+p.price, 2) : '') + '<small>' + esc(p.payment) + '</small></div></div>').join('') + '</div></div>';
-  openSheet('Labels PDF', LAB.name, h);
-  $('shB').querySelectorAll('[data-l]').forEach(b => b.onclick = () => { LMODE = b.dataset.l; store('lmode', LMODE); $('shB').querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b)); });
-  $('lbNew').onclick = () => { LAB = null; $('pdfPick').click(); };
-  $('lbDl').onclick = async () => { const b = $('lbDl'); b.disabled = true;
-    try { const out = await cropLabels(LAB.bytes, LAB.pages, LMODE); await saveBlob(new Blob([out], { type: 'application/pdf' }), LAB.name.replace(/\.pdf$/i, '') + '_labels.pdf'); }
-    catch (e) { toastError(e); } finally { b.disabled = false; } };
-  $('lbSave').onclick = () => {
-    const labels = []; ok.forEach(p => p.items.forEach(i => labels.push({ sub: i.sub, awb: p.awb, date: p.date, sku: i.sku, qty: i.qty, size: i.size, color: i.color,
-      price: p.items.length > 1 ? '' : p.price, state: p.state, payment: p.payment, courier: p.courier })));
-    const lines = [];
-    save('uploadLabels', { labels: labels }, null, $('lbSave')).then(d => { if (d) toast('Orders saved from labels'); });
-  };
-}
-/* ===== Meesho label PDF: read order details + cut off the invoice ===== */
-async function readLabelPdf(bytes) {
-  const doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise, pages = [];
-  for (let i = 1; i <= doc.numPages; i++) {
-    const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 1 }), tc = await pg.getTextContent();
-    const vb = pg.view;   // [x0, y0, x1, y1] in PDF units
-    const items = tc.items.filter(t => t.str && t.str.trim()).map(t => ({ s: t.str.trim(), x: t.transform[4], y: t.transform[5], w: t.width, h: t.height || Math.abs(t.transform[3]) || 8 }));
-    pages.push(parseLabel(items, vb));
-  }
-  return pages;
-}
-function parseLabel(items, vb) {
-  const [X0, Y0, X1, Y1] = vb, W = X1 - X0;
-  // lines: same baseline (±2.5pt), top to bottom, left to right
-  const lines = [];
-  items.slice().sort((a, b) => b.y - a.y || a.x - b.x).forEach(it => {
-    const l = lines.find(l => Math.abs(l.y - it.y) < 2.5);
-    if (l) l.items.push(it); else lines.push({ y: it.y, items: [it] });
-  });
-  lines.forEach(l => { l.items.sort((a, b) => a.x - b.x); l.text = l.items.map(i => i.s).join(' '); });
-  const find = re => items.find(i => re.test(i.s));
-  const all = lines.map(l => l.text).join('\n');
-  const tax = find(/TAX\s*INVOICE/i), cust = find(/^Customer Address/i), prodH = find(/^Product Details/i);
-  const out = { ok: false, sub: '', subs: [], awb: '', sku: '', qty: 1, size: '', color: '', items: [], price: '', date: '', state: '', payment: '', courier: '' };
-  // product table: header line with SKU … Order No., rows below it until TAX INVOICE
-  const hIdx = lines.findIndex(l => /\bSKU\b/.test(l.text) && /Order\s*No/i.test(l.text));
-  if (hIdx > -1) {
-    const H = lines[hIdx].items, col = re => { const it = H.find(i => re.test(i.s)); return it ? it.x : null; };
-    const cx = { sku: col(/^SKU$/), size: col(/^Size$/), qty: col(/^Qty$/), color: col(/^Colou?r$/), order: col(/^Order/) };
-    const keys = Object.keys(cx).filter(k => cx[k] !== null).sort((a, b) => cx[a] - cx[b]);
-    const colOf = x => { let k = keys[0]; keys.forEach(c => { if (x >= cx[c] - 6) k = c; }); return k; };
-    for (let i = hIdx + 1; i < lines.length; i++) {
-      const L = lines[i]; if (tax && L.y <= tax.y + 1) break; if (/TAX\s*INVOICE/i.test(L.text)) break;
-      const row = {}; L.items.forEach(it => { const k = colOf(it.x); row[k] = row[k] ? row[k] + ' ' + it.s : it.s; });
-      const sub = (row.order || '').match(/\d{8,22}_\d{1,3}/);
-      if (sub) out.items.push({ sub: sub[0], sku: (row.sku || '').trim(), size: (row.size || '').trim(), qty: parseInt(row.qty, 10) || 1, color: (row.color || '').trim() });
-      else if (out.items.length && row.sku) out.items[out.items.length - 1].sku += row.sku.trim();      // SKU wrapped to 2 lines
-    }
-  }
-  if (!out.items.length) { const m = all.match(/\d{8,22}_\d{1,3}/g); if (m) [...new Set(m)].forEach(s => out.items.push({ sub: s, sku: '', size: '', qty: 1, color: '' })); }
-  if (!out.items.length) return out;
-  out.ok = true; const f = out.items[0];
-  out.sub = f.sub; out.subs = out.items.map(i => i.sub); out.sku = f.sku; out.qty = f.qty; out.size = f.size; out.color = f.color;
-  // AWB: the code printed above the barcode (right half, above Product Details)
-  const topY = prodH ? prodH.y : (hIdx > -1 ? lines[hIdx].y : Y0);
-  const aw = items.filter(i => i.y > topY && i.x > X0 + W * 0.35 && /^[A-Z0-9]{8,30}$/.test(i.s) && /\d{6}/.test(i.s) && out.subs.indexOf(i.s) < 0)
-                  .sort((a, b) => b.s.length - a.s.length)[0];
-  if (aw) out.awb = aw.s;
-  const cm = all.match(/\b(Valmo|Delhivery|Shadowfax|Xpress\s?Bees|Ecom\s?Express|Ekart|DTDC|Blue\s?Dart|Amazon|Shiprocket|India\s?Post)\b/i);
-  if (cm) out.courier = cm[1];
-  out.payment = /prepaid/i.test(all) ? 'Prepaid' : /\bCOD\b|collect cash|payable amount/i.test(all) ? 'COD' : '';
-  const dm = all.match(/(\d{2})\.(\d{2})\.(\d{4})/); if (dm) out.date = dm[3] + '-' + dm[2] + '-' + dm[1];
-  const pm = all.match(/Rs\.?\s?[\d,]+\.\d{2}/g); if (pm) out.price = pm[pm.length - 1].replace(/^Rs\.?\s?/, '').replace(/,/g, '');
-  // state: from the customer address (left column, above "If undelivered")
-  const und = find(/If undelivered/i);
-  if (cust) { const addr = lines.filter(l => l.y < cust.y + 1 && (!und || l.y > und.y) && l.y > topY).map(l => l.items.filter(i => i.x < X0 + W * 0.45).map(i => i.s).join(' ')).join(' ');
-    const sm = addr.match(/,\s*([A-Za-z][A-Za-z .&]+?),\s*\d{6}\s*$/) || addr.match(/,\s*([A-Za-z][A-Za-z .&]+?),\s*\d{6}/); if (sm) out.state = sm[1].trim(); }
-  // crop box (PDF units): from the top of the label down to just above the TAX INVOICE bar
-  const top = cust ? Math.min(Y1, cust.y + cust.h + 10) : Y1;
-  let bottom = tax ? tax.y + tax.h + 3 : null;
-  if (bottom === null && hIdx > -1) { const last = lines.filter(l => l.y < lines[hIdx].y).slice(0, out.items.length)[out.items.length - 1]; bottom = last ? last.y - 8 : null; }
-  out.crop = bottom ? { left: X0 + 8, right: X1 - 8, bottom: Math.max(Y0, bottom), top: top } : null;
-  return out;
-}
-// mode: 'label' (one label per page) · 'a4' (2 labels per A4 page) · '4x6' (thermal 4×6 inch, turned sideways)
-async function cropLabels(bytes, pages, mode) {
-  const src = await PDFLib.PDFDocument.load(bytes), out = await PDFLib.PDFDocument.create(), sp = src.getPages();
-  const boxes = pages.map((p, i) => p.crop || (() => { const b = sp[i].getMediaBox(); return { left: b.x, bottom: b.y, right: b.x + b.width, top: b.y + b.height }; })());
-  const emb = await out.embedPages(sp, boxes);
-  if (mode === 'a4') {
-    const PW = 595.28, PH = 841.89, M = 18;
-    for (let i = 0; i < emb.length; i += 2) {
-      const pg = out.addPage([PW, PH]), half = (PH - 3 * M) / 2;
-      [emb[i], emb[i + 1]].forEach((e, j) => { if (!e) return;
-        const s = Math.min((PW - 2 * M) / e.width, half / e.height), w = e.width * s, h = e.height * s;
-        pg.drawPage(e, { x: (PW - w) / 2, y: PH - M - j * (half + M) - h, width: w, height: h }); });
-    }
-  } else if (mode === '4x6') {
-    const PW = 288, PH = 432, M = 6;
-    emb.forEach(e => { const pg = out.addPage([PW, PH]);
-      const s = Math.min((PH - 2 * M) / e.width, (PW - 2 * M) / e.height), w = e.width * s, h = e.height * s;
-      pg.drawPage(e, { x: (PW + h) / 2, y: (PH - w) / 2, width: w, height: h, rotate: PDFLib.degrees(90) }); });
-  } else emb.forEach(e => { const pg = out.addPage([e.width, e.height]); pg.drawPage(e, { x: 0, y: 0 }); });
-  return await out.save();
-}
 
 /* ================= SCAN (cancelled / returned parcel) ================= */
 let QR = null;
@@ -1296,10 +1243,21 @@ const qrCfg = () => ({ verbose: false, experimentalFeatures: { useBarCodeDetecto
 async function openScan() {
   stopScan();
   openSheet('Scan parcel', 'Cancelled / returned parcel', '<div id="qr"></div><div class="note" id="qrMsg">Starting camera…</div>' +
-    '<label class="fl" style="margin-top:14px">Or type order no / AWB</label><div style="display:flex;gap:8px"><input class="field" id="qrIn" placeholder="3597053196… or VL0086…" autocapitalize="characters" autocomplete="off"><button class="btn sm" id="qrGo">Find</button></div>' +
+    '<label class="fl" style="margin-top:14px">Or type order no / AWB / SKU</label><div style="display:flex;gap:8px"><input class="field" id="qrIn" placeholder="Type 3–4 digits of the order no…" autocapitalize="characters" autocomplete="off"><button class="btn sm" id="qrGo">Find</button></div>' +
+    '<div id="qrSug" class="sug"></div>' +
     '<button class="btn sec" id="qrPhoto">' + ic('file', 'width:17px;height:17px') + 'Scan from a photo</button><input type="file" id="qrFile" accept="image/*" hidden>' +
     '<div id="qrBig" style="position:fixed;left:-3000px;top:0;width:1000px;height:600px;overflow:hidden"></div>');
   $('qrGo').onclick = () => lookup($('qrIn').value); $('qrIn').onkeydown = e => { if (e.key === 'Enter') lookup($('qrIn').value); };
+  // autocomplete: matches from all your orders while you type
+  const sug = () => { const box = $('qrSug'); if (!box) return; const q = $('qrIn').value.trim().toLowerCase();
+    if (q.length < 3) { box.innerHTML = ''; return; }
+    if (!ALLORD) { box.innerHTML = '<div class="note">Loading orders…</div>'; loadOrders().then(() => { if ($('qrIn')) sug(); }); return; }
+    const m = ALLORD.filter(o => [o.sub, o.awb, o.sku, o.product].join(' ').toLowerCase().indexOf(q) > -1).slice(0, 8);
+    box.innerHTML = m.length ? m.map((o, i) => '<button class="row" data-sg="' + i + '"><div class="m"><div class="t">' + hi(o.sub, q) + '</div><div class="s">' + esc(o.product) + ' · ' +
+      shortDate(o.date) + ' · ' + esc(o.status === 'Pending' ? 'Ready to ship' : o.status) + (o.awb ? ' · ' + hi(o.awb, q) : '') + '</div></div>' + (o.checked ? '<span class="pill p-ok">Checked</span>' : '<span class="mut">›</span>') + '</button>').join('')
+      : '<div class="note">No order matches “' + esc(q) + '”.</div>';
+    box.querySelectorAll('[data-sg]').forEach(b => b.onclick = () => { const o = m[+b.dataset.sg]; stopScan(); if (o.checked) lookup(o.sub); else openCheck(o, true); }); };
+  $('qrIn').oninput = sug; if (!ALLORD) loadOrders();
   $('qrPhoto').onclick = () => $('qrFile').click();
   $('qrFile').onchange = async () => { const f = $('qrFile').files[0]; if (!f) return; stopScan();
     try { await qrLib(); const r = await new Html5Qrcode('qrBig', qrCfg()).scanFileV2(f, false); lookup(r.decodedText); } catch (e) { toastError('No code found in this photo. Type the order no instead.'); } };
@@ -1307,7 +1265,9 @@ async function openScan() {
     await qrLib(); if (!$('qr')) return;
     const q = new Html5Qrcode('qr', qrCfg()); QR = q;
     await q.start({ facingMode: 'environment' }, { fps: 12, qrbox: (w, h) => { const s = Math.floor(Math.min(w, h) * 0.72); return { width: s, height: s }; } },
-      txt => { if (QR !== q) return; stopScan(); if (navigator.vibrate) navigator.vibrate(60); lookup(txt); }, () => {});
+      txt => { if (QR !== q) return; stopScan(); if (navigator.vibrate) navigator.vibrate(60);
+        const c = String(txt).trim().toUpperCase(), o = (ALLORD || []).filter(x => (x.awb && c.indexOf(String(x.awb).toUpperCase()) > -1) || c.indexOf(x.sub.split('_')[0]) > -1)[0];
+        if (o && !o.checked) openCheck(o, true); else lookup(txt); }, () => {});
     if (QR !== q) { try { q.stop(); } catch (e) {} return; }
     if ($('qrMsg')) $('qrMsg').textContent = 'Hold the square code (top right of the label) inside the box.';
   } catch (e) { if ($('qrMsg')) $('qrMsg').textContent = 'Camera not available (' + errMsg(e) + '). Type the order no / AWB, or scan from a photo.'; }
@@ -1326,7 +1286,7 @@ function lookup(code) {
     $('nfAg').onclick = openScan;
   }).catch(e => { if (!e.auth) { toastError(e); openScan(); } });
 }
-$('scanBtn').onclick = openScan; $('sScan').onclick = openScan; $('sLab').onclick = openLabels;
+$('scanBtn').onclick = openScan; $('sScan').onclick = openScan;
 
 
 /* ================= sheet ================= */
@@ -1397,7 +1357,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && AU
 go('home');
 try { ['api', 'data'].forEach(k => localStorage.removeItem('mh_' + k)); } catch (e) {}   // old single-user app data
 if (DATA && AUTH && AUTH.token) { renderAll(); hideSplash(); }
-if (!AUTH || !AUTH.token) showConnect(); else refresh(!!DATA);
+if (!AUTH || !AUTH.token) showConnect(); else { refresh(!!DATA); syncBadge(); runQueue(); }
 </script>
 </body>
 </html>
