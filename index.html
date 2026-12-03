@@ -142,7 +142,7 @@
   .sum b { font-size:20px; color:var(--text); font-weight:800; }
   .del { font-size:11.5px; font-weight:600; color:var(--muted); padding:4px 8px; border-radius:7px; border:1px solid var(--line); margin-top:4px; }
   .del:hover { color:var(--out); border-color:var(--out); } .del.armed { background:var(--out); border-color:var(--out); color:#fff; }
-  .log { font-size:13px; line-height:1.7; white-space:pre-wrap; } .log .ok { color:var(--in); } .log .err { color:var(--out); }
+  .log { font-size:13px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; } .log .ok { color:var(--in); } .log .err { color:var(--out); }
   .tiles { display:grid; grid-template-columns:1fr; gap:10px; }
   .tile { display:flex; align-items:center; gap:12px; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px; }
   .tile:hover { border-color:var(--line2); } .tile .m { flex:1; min-width:0; } .tile .t { font-weight:700; font-size:14px; } .tile .s { font-size:12px; color:var(--muted); margin-top:2px; }
@@ -304,13 +304,13 @@
   <div class="cx-art">
     <div class="brand"><svg style="width:40px;height:40px;border-radius:11px"><use href="#logo"/></svg><div><b>Meesho Hisaab</b><small>Seller ledger</small></div></div>
     <div><h2>Every Meesho account. <em>One clear ledger.</em></h2><p>Payouts to receive, supplier dues, stock and profit for each of your Meesho accounts — on your phone and your PC.</p></div>
-    <div class="mut" style="font-size:12px">Invite-only · Delete your data any time.</div>
+    <div class="mut" style="font-size:12px">Personal · only you can sign in.</div>
   </div>
   <div class="cx-form"><div class="box">
     <svg><use href="#logo"/></svg>
-    <div class="seg" style="margin:22px 0 4px"><button id="mLogin" class="on" type="button">Sign in</button><button id="mReg" type="button">Create account</button></div>
+    <div class="seg" style="margin:22px 0 4px;display:none"><button id="mLogin" class="on" type="button">Sign in</button><button id="mReg" type="button">Create account</button></div>
     <form id="loginForm" action="about:blank" method="post" target="loginSink" autocomplete="on">
-      <h1>Welcome back</h1><p>Sign in to see your Meesho accounts.</p>
+      <h1>Welcome back</h1><p>Your personal Meesho ledger. Sign in to see all your Meesho accounts.</p>
       <label class="fl" for="lUser">Username</label>
       <input class="field" id="lUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
       <label class="fl" for="lPass" style="margin-top:14px">Password</label>
@@ -325,7 +325,6 @@
       <label class="fl" for="rPass" style="margin-top:14px">Password <span class="mut" style="font-weight:500">(8+ characters)</span></label>
       <div class="pw"><input class="field" id="rPass" name="password" type="password" autocomplete="new-password"><button type="button" class="eye" data-for="rPass">Show</button></div>
       <label class="fl" for="rStore" style="margin-top:14px">First Meesho account name</label><input class="field" id="rStore" placeholder="e.g. Tanvi Store">
-      <div class="note">Your data is saved in the app owner's Google Sheet, and the owner can see it. You can delete your account and all its data any time in Settings.</div>
       <button class="btn" id="rGo" type="submit">Create account</button>
     </form>
     <iframe name="loginSink" style="display:none"></iframe>
@@ -346,7 +345,7 @@
     <div class="sep"></div><div class="lab">Tools</div>
     <button class="nav" id="sScan"><svg class="i"><use href="#i-scan"/></svg>Scan parcel</button>
     <button class="nav" id="sLab"><svg class="i"><use href="#i-file"/></svg>Labels PDF</button>
-    <button class="nav" id="sUp"><svg class="i"><use href="#i-up"/></svg>Upload Meesho file</button>
+    <button class="nav" id="sUp"><svg class="i"><use href="#i-up"/></svg>Upload Orders / Payments</button>
     <button class="nav" id="sSku"><svg class="i"><use href="#i-link"/></svg>Map SKUs<span class="cnt" id="nSku" hidden></span></button>
     <button class="nav" id="sRec"><svg class="i"><use href="#i-list"/></svg>Recent entries</button>
     <button class="me" id="sSet"><div class="av" id="meAv">M</div><div class="m"><span id="meName">—</span><small id="meUser">Settings</small></div>
@@ -450,6 +449,7 @@ function refresh(silent) {
 function save(fn, arg, okText, btn) {
   if (btn) { btn.disabled = true; btn.dataset.t = btn.innerHTML; btn.textContent = 'Saving…'; }
   arg.cid = cid();
+  if ('date' in arg && !/^\d{4}-\d{2}-\d{2}$/.test(String(arg.date || ''))) arg.date = today();   // empty / half-typed date → today
   return server(fn, arg).then(d => { setData(d); if (okText) toast(okText); return d; })
     .catch(e => { if (!e.auth) toastError(e); return false; })
     .finally(() => { if (btn && document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = btn.dataset.t; } });
@@ -529,6 +529,10 @@ function renderHome() {
     kpi('out', 'out', 'To pay', rs(S.due), rs(S.payNow) + ' due now', 'kOut') +
     kpi('pf', 'chart', 'Profit to date', '<span class="' + (S.profit < 0 ? 'neg' : '') + '">' + rs(S.profit) + '</span>', 'Realised ' + rs(S.profitRealised), 'kPf') +
     kpi('st', 'box', 'Stock value', rs(S.stockValue), S.stockPcs + ' pcs' + (S.usesPacker ? ' · ' + S.packerPcs + ' at ' + pk : ''), 'kSt') + '</div>';
+  h += '<div class="card" style="margin-bottom:12px"><div class="ch"><h3>Upload from Meesho</h3><span class="mut" style="font-size:12px">' + esc(DATA.lastUpload ? 'Last: ' + DATA.lastUpload : 'Nothing uploaded yet') + '</span></div>' +
+    '<div class="actions" style="margin-bottom:0"><button class="btn" id="upO">' + ic('up') + 'Orders CSV</button><button class="btn" id="upP">' + ic('up') + 'Payments Excel / ZIP</button>' +
+    '<button class="btn sec" id="upL">' + ic('file') + 'Labels PDF</button></div><div class="note" style="margin-bottom:0">Payments: Meesho → Payments → download (Outstanding / Paid). Excel or ZIP both work. On PC you can also drag files onto this page.</div></div>';
+  if (DATA.stores.length > 1) h += accountsCard();
   if (COMM) h += '<div class="card" style="margin-bottom:12px;border-color:rgba(59,130,246,.35)"><div class="mini"><div><span>Your commission</span><b class="pos">' + rs(S.myCommission) +
     '</b></div><div><span>Profit + commission</span><b class="' + cls(S.profit + S.myCommission) + '">' + rs(S.profit + S.myCommission) + '</b></div></div></div>';
   let alerts = '';
@@ -541,7 +545,7 @@ function renderHome() {
   const up = DATA.pending.filter(o => o.pay === 'Upcoming').slice(0, 6);
   const left = '<div class="card"><div class="ch"><h3>Upcoming Meesho payments</h3><button class="lnk" id="seeUp">See all</button></div>' +
     (up.length ? '<div class="rows">' + up.map(o => '<button class="row" data-o="' + esc(o.sub) + '"><div class="av">' + ic('box') + '</div><div class="m"><div class="t">' + esc(o.product) +
-      '</div><div class="s">' + shortDate(o.date) + ' · ' + esc(o.status) + '</div></div><div class="r pos">' + rs(o.upcoming, 2) + '<small>estimate</small></div></button>').join('') + '</div>'
+      '</div><div class="s">' + shortDate(o.date) + ' · ' + esc(o.status) + '</div></div><div class="r pos">' + rs(o.upcoming, 2) + '<small>' + (o.payOn ? 'on ' + shortDate(o.payOn) : 'estimate') + '</small></div></button>').join('') + '</div>'
       : '<div class="empty">No upcoming payments right now.</div>') + '</div>' +
     '<div class="card"><div class="ch"><h3>This account at a glance</h3></div><div class="mini">' +
       '<div><span>Came in (Meesho + ' + pk + ')</span><b>' + rs(S.inBank) + '</b></div><div><span>Cash position</span><b class="' + cls(S.cash) + '">' + rs(S.cash) + '</b></div>' +
@@ -558,7 +562,7 @@ function renderHome() {
       '<div><span>Stock at ' + pk + '</span><b>' + S.packerPcs + ' pcs</b></div><div><span>Value</span><b>' + rs(S.packerValue) + '</b></div>' +
       '<div><span>' + pk + ' owes you</span><b class="' + (S.packerOwed > 0.5 ? 'pos' : '') + '">' + rs(S.packerOwed) + '</b></div><div><span>Sold on own account</span><b>' + S.packerSoldPcs + ' pcs</b></div></div></div>';
   h += '<div class="grid2"><div>' + left + '</div><div>' + right + '</div></div>';
-  h += '<div style="margin-top:16px">' + accountsCard() + '</div>';
+  if (DATA.stores.length < 2) h += '<div style="margin-top:16px">' + accountsCard() + '</div>';
   $('s-home').innerHTML = h;
   const on = (id, f) => { if ($(id)) $(id).onclick = f; };
   const pend = f => () => { PFILTER = f; renderPending(); go('pending'); };
@@ -566,6 +570,7 @@ function renderHome() {
   on('kOut', () => go('sup')); on('seeSup', () => go('sup')); on('kSt', () => go('stock')); on('seePk', () => go('packer')); on('aNeg', () => go('packer'));
   on('aNo', pend('none')); on('aRet', pend('ret')); on('aSku', openSkus);
   on('aUp', () => $('filePick').click()); on('acAdd', openAccounts);
+  on('upO', () => $('filePick').click()); on('upP', () => $('filePick').click()); on('upL', openLabels);
   $('s-home').querySelectorAll('tr[data-st]').forEach(r => r.onclick = () => switchStore(r.dataset.st));
   bindOpeners($('s-home'));
 }
@@ -633,7 +638,7 @@ function openOrder(sub) {
   let h = '<div class="mini" style="margin-bottom:12px"><div><span>' + amtLabel + '</span><b class="pos">' + (o.pay === 'Upcoming' || o.pay === 'Received' ? rs(amtV, 2) : '—') + '</b></div>' +
     '<div><span>' + (o.pay === 'Received' ? 'Profit' : 'Expected profit') + '</span><b class="' + cls(o.profit) + '">' + (o.profit === null ? '—' : rs(o.profit, 2)) + '</b></div></div>' +
     '<div class="card">' + kv('Status', statusPill(o.status)) + kv('Payment', payPill(o)) + kv('Product', esc(o.product)) + kv('SKU', esc(o.sku)) + kv('Sub order no', esc(o.sub)) +
-    (o.awb ? kv('AWB', esc(o.awb)) : '') + kv('Order date', fullDate(o.date)) + kv('Qty', o.qty) + (o.meeshoStatus ? kv('Meesho status', esc(o.meeshoStatus)) : '') +
+    (o.awb ? kv('AWB', esc(o.awb)) : '') + (o.payOn ? kv('Meesho pays on', fullDate(o.payOn)) : '') + kv('Order date', fullDate(o.date)) + kv('Qty', o.qty) + (o.meeshoStatus ? kv('Meesho status', esc(o.meeshoStatus)) : '') +
     (o.updated ? kv('Status updated', fullDate(o.updated)) : '') + kv('Customer state', esc(o.state) || '—') + '</div>' +
     '<div class="card">' + (o.received && o.pay !== 'Received' ? kv('Already received', rs(o.received, 2)) : '') + kv('Product cost', rs(o.cost, 2)) + (o.price ? kv('Listed price', rs(o.price, 2)) : '') + '</div>';
   const ck = o.check && typeof o.check === 'object' ? o.check : null;
@@ -917,7 +922,7 @@ function renderMore() {
     tile('mSw', 'sw', 'Meesho accounts', DATA.stores.length + ' account' + (DATA.stores.length > 1 ? 's' : '') + ' · switch or add') +
     tile('mScan', 'scan', 'Scan parcel', 'Cancelled / returned parcel → reason, stock, loss') +
     tile('mLab', 'file', 'Labels PDF', 'Cut off the invoice · save orders with AWB') +
-    tile('mUp', 'up', 'Upload Meesho file', 'Into ' + esc(curStore() ? curStore().name : 'this account')) +
+    tile('mUp', 'up', 'Upload Orders / Payments', 'CSV, Excel or ZIP · into ' + esc(curStore() ? curStore().name : 'this account')) +
     tile('mRep', 'chart', 'Reports', 'Weekly / monthly · top SKUs · PDF') +
     tile('mSup', 'users', 'Suppliers', DATA.suppliers.length + ' · ' + rs(DATA.summary.due) + ' to pay') +
     tile('mSku', 'link', 'Map SKUs', DATA.skus.length ? DATA.skus.length + ' new SKU' + (DATA.skus.length > 1 ? 's' : '') + ' to map' : 'All SKUs mapped', DATA.skus.length ? '<span class="cnt">' + DATA.skus.length + '</span>' : '') +
@@ -949,11 +954,7 @@ function openSettings() {
     '<label class="fl" style="margin-top:14px">New password (8+ characters)</label><input class="field" id="cpNew" type="password" autocomplete="new-password">' +
     '<div class="note">Changing your password signs you out on every other device.</div><button class="btn" id="cpGo">Change password</button></div>' +
     '<button class="btn sec" id="stOut">' + ic('out2', 'width:17px;height:17px') + 'Sign out</button>' +
-    '<div class="sec-h" style="color:var(--out)">Danger zone</div><div class="card danger-zone"><div style="font-weight:700">Delete my account</div>' +
-    '<div class="note">Removes your login, all ' + DATA.stores.length + ' Meesho account' + (DATA.stores.length > 1 ? 's' : '') + ' and every order, payment, purchase and supplier you saved. This cannot be undone.</div>' +
-    '<label class="fl" style="margin-top:12px">Password</label><input class="field" id="daPass" type="password" autocomplete="current-password">' +
-    '<label class="fl" style="margin-top:14px">Type DELETE to confirm</label><input class="field" id="daConf" autocapitalize="characters" autocomplete="off">' +
-    '<button class="btn red" id="daGo">Delete my account and data</button></div>');
+    '');
   $('stNameGo').onclick = () => save('updateProfile', { name: $('stName').value }, 'Name saved', $('stNameGo'));
   $('stPkGo').onclick = () => save('setPacker', { name: $('stPk').value }, 'Saved', $('stPkGo'));
   $('stComm').onclick = () => { COMM = !COMM; store('comm', COMM); ALLORD = null; REP = null; applyView(); renderAll(); if (TAB === 'report') loadReport(); openSettings(); toast(COMM ? 'Special view on' : 'Special view off'); };
@@ -970,12 +971,6 @@ function openSettings() {
       '<button class="btn red" id="dsGo">Delete this account</button><button class="btn sec" id="dsNo">Cancel</button>');
     $('dsNo').onclick = openSettings;
     $('dsGo').onclick = () => save('deleteStore', { id: s.id, password: $('dsPass').value }, 'Account deleted', $('dsGo')).then(d => { if (d) openSettings(); }); });
-  $('daGo').onclick = () => {
-    const b = $('daGo'); b.disabled = true; b.textContent = 'Deleting…';
-    server('deleteAccount', { password: $('daPass').value, confirm: $('daConf').value.trim().toUpperCase() })
-      .then(() => { signOut(true); toast('Your account and data were deleted'); })
-      .catch(e => { if (!e.auth) toastError(e); }).finally(() => { if (document.body.contains(b)) { b.disabled = false; b.textContent = 'Delete my account and data'; } });
-  };
 }
 $('sSet').onclick = () => openSettings();
 
@@ -1081,6 +1076,10 @@ $('sSku').onclick = () => openSkus(); $('sRec').onclick = () => openRecent();
 
 /* ================= UPLOAD ================= */
 $('upBtn').onclick = $('sUp').onclick = () => $('filePick').click();
+addEventListener('dragover', e => { e.preventDefault(); });
+addEventListener('drop', e => { e.preventDefault(); if (!DATA) return; const f = [...(e.dataTransfer && e.dataTransfer.files || [])];
+  const pdf = f.filter(x => /\.pdf$/i.test(x.name)), other = f.filter(x => !/\.pdf$/i.test(x.name));
+  if (other.length) upload(other); else if (pdf.length) { const dt = new DataTransfer(); dt.items.add(pdf[0]); $('pdfPick').files = dt.files; $('pdfPick').onchange(); } });
 $('filePick').onchange = () => { const f = [...$('filePick').files]; $('filePick').value = ''; if (f.length) upload(f); };
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load the file reader. Check internet.')); document.head.appendChild(s); }); }
 async function libs() {
